@@ -7,22 +7,27 @@
   <title>Vital Card</title>
   <link rel="stylesheet" href="/static/style.css">
   <script src="/static/burn.js" defer></script>
+  <script src="/static/live.js" defer></script>
 </head>
 <body>
   <main>
     <h1>Vital Card</h1>
 
-    {% if disaster.active %}
-      <p class="disaster-banner" role="alert">災害発生中：生存報告をしてください</p>
-    {% endif %}
+    <div data-live="banner">
+      {% if disaster.active %}
+        <p class="disaster-banner" role="alert">災害発生中：生存報告をしてください</p>
+      {% endif %}
+    </div>
 
     {% if card %}
-      {% with c = card %}{% include "_card.html" %}{% endwith %}
-      {% if vital.next_decay_at %}
-        <p class="burn-note">報告がないと {{ vital.next_decay_at | jst }} に元気度が {{ decay_step }} 減ります</p>
-      {% elif disaster.active and vital.current == 0 %}
-        <p class="burn-note">カードが燃え尽きました。生存報告で元に戻ります</p>
-      {% endif %}
+      <div data-live="my-card">
+        {% with c = card %}{% include "_card.html" %}{% endwith %}
+        {% if vital.next_decay_at %}
+          <p class="burn-note">報告がないと {{ vital.next_decay_at | jst }} に元気度が {{ decay_step }} 減ります</p>
+        {% elif disaster.active and vital.current == 0 %}
+          <p class="burn-note">カードが燃え尽きました。生存報告で元に戻ります</p>
+        {% endif %}
+      </div>
 
       <form method="post" action="/report" class="report-form">
         <h2>生存報告</h2>
@@ -57,7 +62,7 @@
         <button type="submit" id="report-button">報告する</button>
       </form>
 
-      <section class="held">
+      <section class="held" data-live="held">
         <h2>持っているカード（{{ held | length }}）</h2>
         {% if held %}
           <ul class="held-list">

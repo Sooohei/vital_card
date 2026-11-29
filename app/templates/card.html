@@ -7,6 +7,7 @@
   <title>{{ card.name }}さんのカード - Vital Card</title>
   <link rel="stylesheet" href="/static/style.css">
   <script src="/static/burn.js" defer></script>
+  <script src="/static/live.js" defer></script>
   {% if card.has_location %}
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
         integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
@@ -16,11 +17,16 @@
   <main>
     <h1><a href="/">Vital Card</a></h1>
 
-    {% if disaster.active %}
-      <p class="disaster-banner" role="alert">災害発生中</p>
-    {% endif %}
+    <div data-live="banner">
+      {% if disaster.active %}
+        <p class="disaster-banner" role="alert">災害発生中</p>
+      {% endif %}
+    </div>
 
-    {% with c = card %}{% include "_card.html" %}{% endwith %}
+    {# 地図は差し替えると表示し直しになるため、カードと情報だけを更新する #}
+    <div data-live="card">
+      {% with c = card %}{% include "_card.html" %}{% endwith %}
+    </div>
 
     {% if card.has_location %}
       <section class="place">
