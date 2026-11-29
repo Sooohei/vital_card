@@ -14,7 +14,7 @@ from app.db import DatabaseConfigError
 from app.disaster import get_disaster
 from app.models import Card
 from app.owner import current_card, set_owner_cookie
-from app.security import OWNER_COOKIE, BasicAuthMiddleware, hash_token, new_token
+from app.security import OWNER_COOKIE, NoIndexMiddleware, hash_token, new_token
 from app.web import BASE_DIR, SessionDep, templates
 
 NAME_MAX = 30
@@ -23,7 +23,7 @@ COMMENT_MAX = 140
 logger = logging.getLogger(__name__)
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
-app.add_middleware(BasicAuthMiddleware)
+app.add_middleware(NoIndexMiddleware)
 
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
 app.include_router(admin.router)
@@ -33,7 +33,7 @@ app.include_router(exchange.router)
 @app.exception_handler(SQLAlchemyError)
 @app.exception_handler(DatabaseConfigError)
 def database_error(request: Request, exc: Exception):
-    """DB の設定ミスや接続失敗を、原因が分かる形で画面に出す（サイトは Basic 認証の内側）。"""
+    """DB の設定ミスや接続失敗を、原因が分かる形で画面に出す（パスワードは伏せる）。"""
     logger.exception("DB エラー")
     detail = f"{type(exc).__name__}: {str(exc).splitlines()[0] if str(exc) else ''}"
     # 万一メッセージに接続文字列が含まれていても、パスワードは伏せる

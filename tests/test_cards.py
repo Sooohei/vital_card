@@ -99,3 +99,4 @@ def test_DBが壊れていてもrobots_txtは返る(monkeypatch):
 
     monkeypatch.setattr(db, "get_engine", lambda: (_ for _ in ()).throw(RuntimeError()))
     assert new_client().get("/robots.txt").status_code == 200
+

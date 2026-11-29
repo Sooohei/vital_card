@@ -19,7 +19,7 @@
 | ホスティング | Vercel Hobby | 無料・カード登録不要。Python 対応、HTTPS 自動、GitHub への push で自動デプロイされる。上限を超えても課金されず停止する |
 | リアルタイム更新 | 10 秒ごとのポーリング | WebSocket はサーバーレスと相性が悪いため。ハッカソンの規模なら十分である |
 | 地図 | Leaflet＋OpenStreetMap | 無料で、従量課金がない |
-| 認証 | ログインなし（推測不能なトークン方式）＋サイト全体に Basic 認証＋管理画面は別パスワード | 後述 |
+| 認証 | ログインなし（推測不能なトークン方式）＋管理画面は別パスワード | 後述。サイト全体の Basic 認証は使い勝手のため #26 で外した |
 
 ```
 スマホのブラウザ ──HTTPS──▶ Vercel（FastAPI＋Jinja2） ──▶ Supabase（PostgreSQL）
@@ -39,7 +39,7 @@
 | 脅威 | 対策 |
 |---|---|
 | ID の総当たり | 128bit 以上の乱数を使う。AI を使っても当てられない |
-| Bot による大量アクセス・カードの大量作成 | サイト全体の Basic 認証で入口を止める。`robots.txt` で全クローラーを拒否し、Vercel の AI Bot ブロックを有効化する。無料枠なので最悪でも停止するだけで課金されない |
+| Bot による大量アクセス・カードの大量作成 | `robots.txt` と `X-Robots-Tag: noindex` でクローラーを拒否し、Vercel の AI Bot ブロックを有効化する。必要なら Vercel Firewall で `POST /cards` にレート制限をかける。無料枠なので最悪でも停止するだけで課金されない |
 | 管理画面の乗っ取り | 長いランダムパスワードを環境変数で持つ。管理画面の URL はどこからもリンクしない |
 | なりすまし更新 | 持ち主トークンがない更新リクエストは 403 で拒否する |
 | 秘密情報の流出 | DB 接続文字列やパスワードは Vercel の環境変数に置き、リポジトリには入れない（`.env` は `.gitignore` に入れる） |
@@ -74,7 +74,7 @@ vital_card/
 │   ├── exchange.py     # カード交換（共有 URL の表示・受け取り）
 │   ├── admin.py        # 管理画面（災害状態の切り替え）
 │   ├── disaster.py     # 災害状態の取得・発生・解除
-│   ├── security.py     # Basic 認証・持ち主トークン・管理者認証
+│   ├── security.py     # noindex ヘッダー・持ち主トークン・管理者認証
 │   ├── burn.py         # 燃焼度の計算
 │   ├── templates/      # Jinja2 テンプレート
 │   └── static/         # CSS・JS・robots.txt
@@ -100,8 +100,6 @@ cp .env.example .env   # 必要なら値を入れる
 ```sh
 .venv/bin/uvicorn api.index:app --reload
 ```
-- `BASIC_AUTH_USER` / `BASIC_AUTH_PASSWORD` が未設定なら、ローカルでは Basic 認証を省略する
-- Vercel 上で未設定の場合は、公開状態にならないよう 503 を返す
 
 ### テスト
 ```sh
@@ -111,11 +109,10 @@ cp .env.example .env   # 必要なら値を入れる
 ## デプロイ（Vercel）
 1. Vercel に Hobby プランで登録する（クレジットカードは登録しない）
 2. 「Add New → Project」で GitHub の `Sooohei/vital_card` をインポートする（Framework Preset は Other）
-3. Environment Variables に `BASIC_AUTH_USER` と `BASIC_AUTH_PASSWORD` を設定する（パスワードは `python3 -c "import secrets; print(secrets.token_urlsafe(24))"` で生成する）
+3. Environment Variables に、Supabase の接続文字列を `DATABASE_URL`、管理画面のパスワードを `ADMIN_PASSWORD` として設定する（パスワードは `python3 -c "import secrets; print(secrets.token_urlsafe(24))"` で生成する）
 4. Firewall で AI Bot のブロックを有効にする
-5. Supabase の接続文字列を `DATABASE_URL` に、管理画面のパスワードを `ADMIN_PASSWORD` に設定する
-6. 以後は main への push で自動デプロイされる
-7. ハッカソン後はプロジェクトを削除する
+5. 以後は main への push で自動デプロイされる
+6. ハッカソン後はプロジェクトを削除する
 
 ## DB（Supabase）
 1. Supabase に Free プランで登録し、プロジェクトを作る（クレジットカードは登録しない。Region は Tokyo）
