@@ -5,11 +5,12 @@
   </div>
 </div>
 
-<section class="card-info">
-  <p class="card-name">{{ c.name }}</p>
-  <p class="card-vitality">元気度 <strong>{{ vital.current }}</strong> / 100
-    {% if vital.current != vital.reported %}<span class="card-reported">（報告時 {{ vital.reported }}）</span>{% endif %}
-  </p>
+<section class="card-info {{ 'is-low' if vital.current <= 25 }}">
+  <div class="card-head">
+    <p class="card-name">{{ c.name }}</p>
+    <p class="card-vitality"><strong>{{ vital.current }}</strong> / 100</p>
+  </div>
+  {% if vital.current != vital.reported %}<p class="card-reported">報告時 {{ vital.reported }}</p>{% endif %}
   {% if c.comment %}<p class="card-comment">{{ c.comment }}</p>{% endif %}
-  <p class="card-meta">最終更新：{{ c.last_seen_at | jst }}</p>
+  <p class="card-meta">最終更新 {{ c.last_seen_at | jst }}</p>
 </section>

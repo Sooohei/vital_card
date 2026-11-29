@@ -11,7 +11,7 @@ def test_認証なしでトップが表示される(monkeypatch):
     monkeypatch.setenv("BASIC_AUTH_PASSWORD", "pass")
     res = client.get("/")
     assert res.status_code == 200
-    assert "VITAL CARD" in res.text
+    assert "Vital Card" in res.text
     assert "WWW-Authenticate" not in res.headers
 
 

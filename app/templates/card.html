@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title>{{ card.name }}さんのカード - VITAL CARD</title>
+  <title>{{ card.name }}さんのカード - Vital Card</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Shippori+Mincho:wght@400;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&display=swap">
   <link rel="stylesheet" href="/static/style.css">
   <script src="/static/burn.js" defer></script>
   {% if card.has_location %}
@@ -36,7 +36,7 @@
         <div id="map" class="map"
              data-lat="{{ card.lat }}" data-lng="{{ card.lng }}" data-name="{{ card.name }}"
              {% if rel %}data-my-lat="{{ mine.lat }}" data-my-lng="{{ mine.lng }}"{% endif %}></div>
-        <p class="share-note">位置の送信：{{ card.located_at | jst }}</p>
+        <p class="hint">位置の送信 {{ card.located_at | jst }}</p>
       </section>
       <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
               integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
@@ -56,7 +56,7 @@
         }
       </script>
     {% else %}
-      <p class="share-note">位置情報はまだ送られていません。</p>
+      <p class="hint">位置情報はまだ送られていません。</p>
     {% endif %}
 
     <section class="receive">

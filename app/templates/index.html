@@ -4,17 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title>VITAL CARD</title>
+  <title>Vital Card</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Shippori+Mincho:wght@400;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&display=swap">
   <link rel="stylesheet" href="/static/style.css">
   <script src="/static/burn.js" defer></script>
 </head>
 <body>
   <main>
     <h1>Vital Card</h1>
-    <p class="tagline">大切な人の無事を、一枚のカードで。</p>
 
     {% if disaster.active %}
       <p class="disaster-banner" role="alert">災害発生中：生存報告をしてください</p>
@@ -30,7 +29,10 @@
 
       <form method="post" action="/report" class="report-form">
         <h2>生存報告</h2>
-        <label for="vitality">元気度：<output id="vitality-value">{{ card.vitality }}</output></label>
+        <div class="field-row">
+          <label for="vitality">元気度</label>
+          <output id="vitality-value">{{ card.vitality }}</output>
+        </div>
         <input type="range" id="vitality" name="vitality" min="0" max="100" step="1"
                value="{{ card.vitality }}" list="vitality-ticks">
         <datalist id="vitality-ticks">
@@ -51,11 +53,11 @@
         </label>
         <input type="hidden" name="lat" id="lat" disabled>
         <input type="hidden" name="lng" id="lng" disabled>
-        <p class="share-note">
-          {% if card.has_location %}前回の位置：{{ card.located_at | jst }} に送信{% else %}位置情報はまだ送っていません{% endif %}
+        <p class="hint">
+          {% if card.has_location %}前回の位置 {{ card.located_at | jst }}{% else %}位置情報はまだ送っていません{% endif %}
         </p>
 
-        <button type="submit" id="report-button">生きてる！報告する</button>
+        <button type="submit" id="report-button">報告する</button>
       </form>
 
       <section class="held">
@@ -64,37 +66,32 @@
           <ul class="held-list">
             {% for c, v, rel in held %}
               <li>
-                <a href="/c/{{ c.public_id }}" class="held-item">
+                <a href="/c/{{ c.public_id }}" class="held-item {{ 'is-low' if v.current <= 25 }}">
                   <div class="mini-frame" aria-hidden="true"><div class="card burn-{{ v.stage }}"></div></div>
                   <div class="held-info">
                     <p class="held-name">{{ c.name }}</p>
-                    <p class="held-vitality">元気度 <strong>{{ v.current }}</strong>
-                      {% if v.current != v.reported %}<span class="card-reported">（報告時 {{ v.reported }}）</span>{% endif %}
-                    </p>
                     {% if c.comment %}<p class="held-comment">{{ c.comment }}</p>{% endif %}
-                    {% if rel %}
-                      <p class="held-place">
-                        <span class="arrow" style="transform: rotate({{ rel.bearing | round }}deg)" aria-hidden="true">↑</span>
-                        {{ rel.direction }}へ {{ rel.distance_label }}
-                      </p>
-                    {% endif %}
-                    <p class="held-meta">最終更新：{{ c.last_seen_at | jst }}</p>
+                    <p class="held-meta">
+                      {% if rel %}<span class="arrow" style="transform: rotate({{ rel.bearing | round }}deg)" aria-hidden="true">↑</span> {{ rel.direction }}へ {{ rel.distance_label }} ・ {% endif %}{{ c.last_seen_at | jst }}
+                    </p>
                   </div>
+                  <p class="held-vitality"><strong>{{ v.current }}</strong>{% if v.current != v.reported %}報告時 {{ v.reported }}{% endif %}</p>
                 </a>
               </li>
             {% endfor %}
           </ul>
         {% else %}
-          <p class="share-note">まだカードを持っていません。下の URL を家族や友達に送って交換しましょう。</p>
+          <p class="hint">まだカードを持っていません。下の URL を送って交換しましょう。</p>
         {% endif %}
       </section>
 
       <section class="share">
         <h2>カードを交換する</h2>
-        <p>この URL を家族や友達に送ってください。開いた人が受け取ると、お互いのカードを持ち合えます。</p>
-        <input type="text" id="share-url" readonly value="/c/{{ card.public_id }}">
-        <button type="button" id="share-button">URL を共有する</button>
-        <p class="share-note">この URL を知っている人はあなたの状態を見られます。信頼できる人にだけ送ってください。</p>
+        <div class="share-row">
+          <input type="text" id="share-url" readonly value="/c/{{ card.public_id }}" aria-label="共有 URL">
+          <button type="button" id="share-button">共有</button>
+        </div>
+        <p class="share-note">受け取った人とお互いのカードを持ち合えます。URL を知っている人は状態を見られるため、信頼できる人にだけ送ってください。</p>
       </section>
       <script>
         const shareUrl = document.getElementById("share-url");
@@ -104,7 +101,7 @@
         shareButton.addEventListener("click", async () => {
           if (navigator.share) {
             // スマホでは LINE やメールなどの共有メニューを開く
-            try { await navigator.share({ title: "VITAL CARD", url: shareUrl.value }); } catch (_) {}
+            try { await navigator.share({ title: "Vital Card", url: shareUrl.value }); } catch (_) {}
             return;
           }
           await navigator.clipboard.writeText(shareUrl.value);
@@ -143,7 +140,7 @@
         slider.addEventListener("input", () => { value.textContent = slider.value; });
       </script>
     {% else %}
-      <p>名前を入れて、あなたのカードを作りましょう。</p>
+      <p class="lead">名前を入れて、あなたのカードを作りましょう。</p>
       <form method="post" action="/cards" class="create-form">
         <input type="text" name="name" maxlength="30" required placeholder="名前" autocomplete="nickname">
         <button type="submit">カードを作る</button>
