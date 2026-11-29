@@ -85,16 +85,7 @@ def report(
 
 
 @app.post("/cards")
-def create_card(
-    request: Request,
-    session: SessionDep,
-    name: Annotated[str, Form()],
-    website: Annotated[str, Form()] = "",
-):
-    # 人には見えない入力欄（ハニーポット）が埋まっていたら Bot とみなして作らない
-    if website:
-        return RedirectResponse("/", status_code=303)
-
+def create_card(request: Request, session: SessionDep, name: Annotated[str, Form()]):
     name = name.strip()
     if not name or len(name) > NAME_MAX:
         return templates.TemplateResponse(

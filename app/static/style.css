@@ -186,4 +186,3 @@ a { color: var(--accent); }
 .held-vitality strong { color: var(--accent); font-size: 1.1rem; }
 .held-comment { font-size: 0.8rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .held-meta { font-size: 0.75rem; color: var(--muted); }
-.hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }

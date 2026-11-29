@@ -100,15 +100,3 @@ def test_DBが壊れていてもrobots_txtは返る(monkeypatch):
     monkeypatch.setattr(db, "get_engine", lambda: (_ for _ in ()).throw(RuntimeError()))
     assert new_client().get("/robots.txt").status_code == 200
 
-
-def test_ハニーポットが埋まっていたらカードを作らない():
-    client = new_client()
-    res = client.post("/cards", data={"name": "ボット", "website": "http://spam.example"})
-    assert res.status_code == 200
-    assert OWNER_COOKIE not in client.cookies
-    with open_session() as session:
-        assert session.scalar(select(Card).where(Card.name == "ボット")) is None
-
-
-def test_作成フォームにハニーポット欄がある():
-    assert 'name="website"' in new_client().get("/").text
