@@ -87,6 +87,11 @@ def cards(request: Request, session: SessionDep):
     )
 
 
+@app.get("/cards/{public_id}", response_class=HTMLResponse)
+def card_detail(request: Request, session: SessionDep, public_id: str):
+    return exchange.card_detail(request, session, public_id)
+
+
 @app.post("/report")
 def report(
     request: Request,

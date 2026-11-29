@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ card.name }}さんのカード - Vital Card{% endblock %}
+
+{% block content %}
+    {% with c = card %}{% include "_card.html" %}{% endwith %}
+
+    <section class="receive">
+      {% if mine %}
+        <form method="post" action="/c/{{ card.public_id }}/receive">
+          <button type="submit" class="button-primary">このカードを受け取る</button>
+        </form>
+        <p class="share-note">受け取ると、{{ card.name }}さんの手持ちにもあなたのカードが入ります。</p>
+      {% else %}
+        <p>カードを受け取るには、先に<a href="/">自分のカードを作って</a>ください。作ったあと、もう一度このリンクを開いてください。</p>
+      {% endif %}
+    </section>
+{% endblock %}

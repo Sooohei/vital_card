@@ -1,28 +1,32 @@
 {% extends "base.html" %}
 {% block title %}{{ card.name }}さんのカード - Vital Card{% endblock %}
 {% block head %}
-  {% if card.has_location %}
+  {% if show_map %}
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
         integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   {% endif %}
 {% endblock %}
 
 {% block content %}
-    <h1 class="page-title">{{ card.name }}さんのカード</h1>
-
-    {# 地図は差し替えると表示し直しになるため、カードと情報だけを更新する #}
+    {# 地図は差し替えると表示し直しになるため、カード・方角・情報だけを更新する #}
     <div data-live="card">
-      {% with c = card %}{% include "_card.html" %}{% endwith %}
-    </div>
-
-    {% if card.has_location %}
-      <section class="place">
-        {% if rel %}
-          <p class="place-relative">
+      {% with c = card, move = rel %}{% include "_card.html" %}{% endwith %}
+      <p class="place-relative">
+          {% if rel %}
             <span class="arrow" style="transform: rotate({{ rel.bearing | round }}deg)" aria-hidden="true">↑</span>
             あなたから{{ rel.direction }}へ {{ rel.distance_label }}
-          </p>
-        {% endif %}
+          {% elif not card.has_location %}
+            <span class="hint">{{ card.name }}さんはまだ位置情報を送っていません。</span>
+          {% else %}
+            <span class="hint">あなたが位置情報付きで報告すると、{{ card.name }}さんのいる方角が分かります。</span>
+          {% endif %}
+        </p>
+    </div>
+
+    {# 地図は危ないとき（元気度 25 以下）だけ出す #}
+    {% if show_map %}
+      <section class="place">
+        <h2>元気度が低いため、地図で位置を表示しています</h2>
         <div id="map" class="map"
              data-lat="{{ card.lat }}" data-lng="{{ card.lng }}" data-name="{{ card.name }}"
              {% if rel %}data-my-lat="{{ mine.lat }}" data-my-lng="{{ mine.lng }}"{% endif %}></div>
@@ -45,22 +49,6 @@
           map.fitBounds([target, me], { padding: [40, 40], maxZoom: 16 });
         }
       </script>
-    {% else %}
-      <p class="hint">位置情報はまだ送られていません。</p>
     {% endif %}
 
-    <section class="receive">
-      {% if is_self %}
-        <p>これはあなたのカードです。</p>
-      {% elif already_held %}
-        <p>このカードは手持ちに入っています。</p>
-      {% elif mine %}
-        <form method="post" action="/c/{{ card.public_id }}/receive">
-          <button type="submit">このカードを受け取る</button>
-        </form>
-        <p class="share-note">受け取ると、{{ card.name }}さんの手持ちにもあなたのカードが入ります。</p>
-      {% else %}
-        <p>カードを受け取るには、先に<a href="/">自分のカードを作って</a>ください。作ったあと、もう一度この URL を開いてください。</p>
-      {% endif %}
-    </section>
 {% endblock %}

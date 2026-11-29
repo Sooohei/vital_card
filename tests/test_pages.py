@@ -50,3 +50,27 @@ def test_スマホ用のメニュー開閉ボタンがある():
     assert 'class="nav-toggle"' in html
     assert 'aria-controls="sidebar"' in html
     assert "/static/nav.js" in html
+
+
+def test_各ページのタイトルにHTMLが混ざらずモーダルは1つだけ():
+    me, _ = device("タイトル確認")
+    for path in ("/", "/cards"):
+        html = me.get(path).text
+        title = html.split("<title>")[1].split("</title>")[0]
+        assert "<" not in title
+        assert html.count('id="share-dialog"') == 1
+
+
+def test_マイページの2つのボタンは同じ見た目():
+    me, _ = device("ボタン確認")
+    html = me.get("/").text
+    actions = html.split('<div class="actions">')[1].split("</div>")[0]
+    assert actions.count('class="button-primary"') == 2
+
+
+def test_カード詳細と受け取りページには名前入りの見出しを出さない():
+    me, _ = device("見出しの自分")
+    _, other_id = device("見出しの相手")
+    assert "さんのカード</h1>" not in TestClient(app).get(f"/c/{other_id}").text
+    me.post(f"/c/{other_id}/receive")
+    assert "さんのカード</h1>" not in me.get(f"/cards/{other_id}").text
