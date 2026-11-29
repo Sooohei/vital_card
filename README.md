@@ -57,7 +57,7 @@
 | テーブル | カラム | 役割 |
 |---|---|---|
 | `cards` | public_id／owner_token_hash／name／vitality（元気度 0〜100）／comment／last_seen_at／lat／lng | カード本体 |
-| `card_links` | holder_card_id／held_card_id | 誰がどのカードを持っているか |
+| `card_links` | holder_card_id／held_card_id／created_at | 誰がどのカードを持っているか（交換すると双方向に 2 行できる） |
 | `disaster_state` | active／started_at（1 行だけ） | アプリ全体の災害状態 |
 
 ## ディレクトリ構造
@@ -70,6 +70,8 @@ vital_card/
 │   ├── db.py           # DB 接続
 │   ├── models.py       # テーブル定義
 │   ├── web.py          # テンプレート・DB セッションなど画面の共通部品
+│   ├── owner.py        # 持ち主トークンの Cookie から自分のカードを特定する
+│   ├── exchange.py     # カード交換（共有 URL の表示・受け取り）
 │   ├── admin.py        # 管理画面（災害状態の切り替え）
 │   ├── disaster.py     # 災害状態の取得・発生・解除
 │   ├── security.py     # Basic 認証・持ち主トークン・管理者認証
@@ -128,3 +130,9 @@ cp .env.example .env   # 必要なら値を入れる
 - `ADMIN_PASSWORD` でログインする。未設定なら管理画面は 404 になる
 - ログインすると、署名入りの管理者 Cookie（HttpOnly・SameSite=Strict・12 時間）が発行される。パスワードを変えると発行済みの Cookie は無効になる
 - 「災害発生にする」で災害状態（発生時刻）を記録し、一般画面に「災害発生中：生存報告をしてください」バナーを出す。「災害状態を解除する」で平常時に戻す
+
+## カード交換
+- トップ画面に自分の共有 URL（`/c/{公開 ID}`）を表示する。スマホでは共有メニュー（LINE・メールなど）、PC ではクリップボードへのコピーで送る
+- 共有 URL を開いた人は、カードを見ることだけできる（生存報告はできない）
+- 自分のカードを持っている人は「このカードを受け取る」で手持ちに追加できる。交換なので、相手の手持ちにも自分のカードが入る
+- 共有 URL を知っている人は状態を見られるため、信頼できる人にだけ送る

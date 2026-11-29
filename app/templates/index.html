@@ -16,20 +16,7 @@
     {% endif %}
 
     {% if card %}
-      <div class="card-frame" role="img" aria-label="ビブルカード（元気度 {{ vital.current }}）">
-        <div class="card burn-{{ vital.stage }}">
-          <p class="card-label">VITAL CARD</p>
-        </div>
-      </div>
-
-      <section class="card-info">
-        <p class="card-name">{{ card.name }}</p>
-        <p class="card-vitality">元気度 <strong>{{ vital.current }}</strong> / 100
-          {% if vital.current != vital.reported %}<span class="card-reported">（報告時 {{ vital.reported }}）</span>{% endif %}
-        </p>
-        {% if card.comment %}<p class="card-comment">{{ card.comment }}</p>{% endif %}
-        <p class="card-meta">最終更新：{{ card.last_seen_at | jst }}</p>
-      </section>
+      {% with c = card %}{% include "_card.html" %}{% endwith %}
       {% if vital.next_decay_at %}
         <p class="burn-note">報告がないと {{ vital.next_decay_at | jst }} に元気度が 25 減ります</p>
       {% elif disaster.active and vital.current == 0 %}
@@ -56,6 +43,28 @@
 
         <button type="submit">生きてる！報告する</button>
       </form>
+      <section class="share">
+        <h2>カードを交換する</h2>
+        <p>この URL を家族や友達に送ってください。開いた人が受け取ると、お互いのカードを持ち合えます。</p>
+        <input type="text" id="share-url" readonly value="/c/{{ card.public_id }}">
+        <button type="button" id="share-button">URL を共有する</button>
+        <p class="share-note">この URL を知っている人はあなたの状態を見られます。信頼できる人にだけ送ってください。</p>
+      </section>
+      <script>
+        const shareUrl = document.getElementById("share-url");
+        const shareButton = document.getElementById("share-button");
+        // サーバーの背後のプロキシに左右されないよう、ブラウザで見えている URL から組み立てる
+        shareUrl.value = location.origin + shareUrl.value;
+        shareButton.addEventListener("click", async () => {
+          if (navigator.share) {
+            // スマホでは LINE やメールなどの共有メニューを開く
+            try { await navigator.share({ title: "VITAL CARD", url: shareUrl.value }); } catch (_) {}
+            return;
+          }
+          await navigator.clipboard.writeText(shareUrl.value);
+          shareButton.textContent = "コピーしました";
+        });
+      </script>
       <script>
         const slider = document.getElementById("vitality");
         const value = document.getElementById("vitality-value");
