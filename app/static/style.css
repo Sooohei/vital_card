@@ -162,3 +162,27 @@ a { color: var(--accent); }
   color: #fff;
 }
 .share-note { font-size: 0.8rem !important; color: var(--muted); }
+
+/* --- 手持ちカード一覧 --- */
+.held { margin-top: 32px; }
+.held h2 { font-size: 1rem; margin: 0 0 8px; }
+.held-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.held-item {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px;
+  border-radius: 6px;
+  background: #2a2a30;
+  color: var(--fg);
+  text-decoration: none;
+}
+.mini-frame { position: relative; flex: 0 0 72px; aspect-ratio: 3 / 2; }
+.mini-frame .card { padding: 0; border-radius: 3px; box-shadow: none; }
+.held-info { min-width: 0; }
+.held-info p { margin: 0; }
+.held-name { font-weight: bold; }
+.held-vitality { font-size: 0.85rem; }
+.held-vitality strong { color: var(--accent); font-size: 1.1rem; }
+.held-comment { font-size: 0.8rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.held-meta { font-size: 0.75rem; color: var(--muted); }

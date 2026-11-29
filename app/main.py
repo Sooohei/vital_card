@@ -51,8 +51,11 @@ def index(request: Request, session: SessionDep):
     card = current_card(request, session)
     disaster = get_disaster(session)
     vital = compute_vital(card, disaster) if card else None
+    held = exchange.held_cards(session, card, disaster) if card else []
     response = templates.TemplateResponse(
-        request, "index.html", {"card": card, "disaster": disaster, "vital": vital}
+        request,
+        "index.html",
+        {"card": card, "disaster": disaster, "vital": vital, "held": held},
     )
     if card:
         # 使っている限り Cookie が切れないよう、アクセスのたびに期限を延ばす

@@ -5,9 +5,9 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.burn import compute_vital
+from app.burn import Vital, compute_vital
 from app.disaster import get_disaster
-from app.models import Card, CardLink
+from app.models import Card, CardLink, DisasterState
 from app.owner import current_card
 from app.web import SessionDep, templates
 
@@ -69,3 +69,14 @@ def receive_card(request: Request, session: SessionDep, public_id: str):
         link(session, card, mine)
         session.commit()
     return RedirectResponse(f"/c/{public_id}", status_code=303)
+
+
+def held_cards(session: Session, holder: Card, disaster: DisasterState) -> list[tuple[Card, Vital]]:
+    """手持ちカードを、現在の元気度が低い（危ない）順に返す。"""
+    cards = session.scalars(
+        select(Card)
+        .join(CardLink, CardLink.held_card_id == Card.id)
+        .where(CardLink.holder_card_id == holder.id)
+    ).all()
+    pairs = [(c, compute_vital(c, disaster)) for c in cards]
+    return sorted(pairs, key=lambda p: (p[1].current, p[0].name))
