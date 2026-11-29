@@ -1,15 +1,15 @@
 {# カード 1 枚ぶんの表示。c（Card）と vital（燃焼度）を受け取る #}
-<div class="card-frame" role="img" aria-label="ビブルカード（元気度 {{ vital.current }}）">
-  <div class="card burn-{{ vital.stage }}">
-    <p class="card-label">VITAL CARD</p>
+<div class="card-frame frame-{{ vital.stage }}" role="img" aria-label="ビブルカード（元気度 {{ vital.current }}）">
+  <div class="card burn-{{ vital.stage }}" data-card="{{ c.public_id }}" data-stage="{{ vital.stage }}">
   </div>
 </div>
 
-<section class="card-info">
-  <p class="card-name">{{ c.name }}</p>
-  <p class="card-vitality">元気度 <strong>{{ vital.current }}</strong> / 100
-    {% if vital.current != vital.reported %}<span class="card-reported">（報告時 {{ vital.reported }}）</span>{% endif %}
-  </p>
+<section class="card-info {{ 'is-low' if vital.current <= 25 }}">
+  <div class="card-head">
+    <p class="card-name">{{ c.name }}</p>
+    <p class="card-vitality"><strong>{{ vital.current }}</strong> / 100</p>
+  </div>
+  {% if vital.current != vital.reported %}<p class="card-reported">報告時 {{ vital.reported }}</p>{% endif %}
   {% if c.comment %}<p class="card-comment">{{ c.comment }}</p>{% endif %}
-  <p class="card-meta">最終更新：{{ c.last_seen_at | jst }}</p>
+  <p class="card-meta">最終更新 {{ c.last_seen_at | jst }}</p>
 </section>

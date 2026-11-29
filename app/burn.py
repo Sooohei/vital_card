@@ -6,24 +6,15 @@ from datetime import datetime, timedelta, timezone
 
 from app.models import Card, DisasterState
 
-DECAY_STEP = 25  # 1 回に減る元気度
-DEFAULT_INTERVAL_MINUTES = 360  # 6 時間ごとに減る（100 から 24 時間で 0 になる）
-
-# 元気度ごとの見た目の段階（下限, 段階名）
-STAGES = [
-    (76, "fresh"),  # 無傷
-    (51, "scorched"),  # 焦げ
-    (26, "half"),  # 半分燃えた
-    (1, "dying"),  # 燃え尽きかけ
-    (0, "ash"),  # 灰
-]
+DECAY_STEP = 10  # 1 回に減る元気度
+DEFAULT_INTERVAL_MINUTES = 144  # 2 時間 24 分ごとに減る（100 から 24 時間で 0 になる）
 
 
 @dataclass(frozen=True)
 class Vital:
     current: int  # 現在の元気度
     reported: int  # 本人が報告した元気度
-    stage: str  # 見た目の段階
+    stage: int  # 見た目の段階（燃え残っている割合を 10% 単位で表す 0〜10。10＝無傷、0＝灰）
     next_decay_at: datetime | None  # 次に減る時刻（減らない状況なら None）
 
 
@@ -33,8 +24,9 @@ def decay_interval() -> timedelta:
     return timedelta(minutes=max(minutes, 0.1))
 
 
-def stage_of(vitality: int) -> str:
-    return next(name for lower, name in STAGES if vitality >= lower)
+def stage_of(vitality: int) -> int:
+    """元気度を 10 刻みの段階にする。91〜100 は無傷（10）、1〜10 は 1 割だけ残る（1）、0 は灰（0）。"""
+    return -(-max(vitality, 0) // 10)  # 切り上げ
 
 
 def _as_utc(dt: datetime) -> datetime:

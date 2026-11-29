@@ -1,10 +1,20 @@
+/* =========================================================
+   ベース：白い背景・ゴシック体・少ない色のミニマムなデザイン
+   ========================================================= */
 :root {
-  --bg: #1b1b1f;
-  --fg: #f2efe9;
-  --paper: #f5ecd7;
-  --ink: #3a2e22;
-  --accent: #e8652b;
-  --muted: #8a8580;
+  --bg: #fafaf9;
+  --fg: #18181b;
+  --muted: #71717a;
+  --subtle: #a1a1aa;
+  --line: #e4e4e7;
+  --field: #ffffff;
+  --accent: #b91c1c;      /* 強調は赤 1 色だけ（元気度・災害） */
+  --paper: #efe3c8;       /* カードの紙 */
+  --paper-burnt: #c79a5b; /* 焦げた紙 */
+  --char: #1a110b;        /* 炭 */
+  --ember: #b8321a;       /* 赤く残る火 */
+  --ember-hot: #e8762e;   /* 燃えている火 */
+  --radius: 10px;
 }
 
 * { box-sizing: border-box; }
@@ -13,186 +23,313 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--fg);
-  font-family: system-ui, -apple-system, "Hiragino Sans", sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", "Segoe UI", sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
 }
 
 main {
-  max-width: 420px;
+  max-width: 440px;
   margin: 0 auto;
-  padding: 24px 16px;
+  padding: 20px 20px 64px;
 }
 
 h1 {
-  font-size: 1.2rem;
-  letter-spacing: 0.2em;
-  color: var(--accent);
+  margin: 4px 0 28px;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+h1 a { color: inherit; text-decoration: none; }
+
+h2 {
+  margin: 0 0 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
 }
 
+a { color: inherit; }
 
-.card-name { margin: 0; font-size: 1.6rem; font-weight: bold; }
-.card-meta { margin: 0; font-size: 0.8rem; }
+section, .report-form { margin-top: 40px; }
 
-.create-form { display: flex; gap: 8px; }
-.create-form input { flex: 1; padding: 12px; font-size: 1rem; border-radius: 6px; border: none; }
-.create-form button {
-  padding: 12px 16px;
-  font-size: 1rem;
-  border: none;
-  border-radius: 6px;
-  background: var(--accent);
-  color: #fff;
-}
-
-.error { color: var(--accent); }
-
-.card-vitality { margin: 4px 0 0; font-size: 0.9rem; }
-.card-vitality strong { font-size: 1.4rem; color: var(--accent); }
-.card-comment { margin: 4px 0 0; font-size: 0.85rem; white-space: pre-wrap; word-break: break-word; }
-
-.report-form { margin-top: 24px; display: flex; flex-direction: column; gap: 8px; }
-.report-form h2 { font-size: 1rem; margin: 0; }
-.report-form input[type="range"] { width: 100%; accent-color: var(--accent); }
-.report-form textarea { padding: 12px; font-size: 1rem; border-radius: 6px; border: none; resize: vertical; }
-.report-form button {
-  margin-top: 8px;
-  padding: 14px;
-  font-size: 1.05rem;
-  font-weight: bold;
-  border: none;
-  border-radius: 6px;
-  background: var(--accent);
-  color: #fff;
-}
-.ticks { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--muted); }
-
-.disaster-banner {
-  background: #b3261e;
-  color: #fff;
-  font-weight: bold;
-  padding: 12px 16px;
-  border-radius: 6px;
-  animation: pulse 2s ease-in-out infinite;
-}
-@keyframes pulse { 50% { opacity: 0.75; } }
-
-.admin-status { background: #2a2a30; border-radius: 6px; padding: 16px; margin-bottom: 16px; }
-.admin-status.is-disaster { background: #b3261e; }
-.admin-status p { margin: 4px 0; }
-.admin-status-label { font-size: 1.3rem; font-weight: bold; }
-.admin-actions button {
+/* --- フォーム部品 --- */
+input[type="text"], input[type="password"], textarea {
   width: 100%;
-  padding: 14px;
-  font-size: 1.05rem;
-  font-weight: bold;
-  border: none;
-  border-radius: 6px;
-  background: #b3261e;
-  color: #fff;
+  padding: 11px 12px;
+  font: inherit;
+  color: var(--fg);
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  outline: none;
+  transition: border-color 0.15s;
 }
-.admin-actions .button-secondary { background: #4a4a52; }
-.button-link { margin-top: 16px; background: none; border: none; color: var(--muted); text-decoration: underline; padding: 0; }
+input[type="text"]:focus, input[type="password"]:focus, textarea:focus { border-color: var(--fg); }
+textarea { resize: vertical; }
+input[type="range"] { width: 100%; margin: 0; accent-color: var(--fg); }
 
-/* --- カード（見た目だけ）。燃焼度に応じて全体が燃えていく --- */
+button {
+  font: inherit;
+  cursor: pointer;
+}
+.button, .create-form button, .report-form button, .share button, .receive button, .admin-actions button {
+  padding: 12px 16px;
+  font-weight: 600;
+  color: #fff;
+  background: var(--fg);
+  border: none;
+  border-radius: var(--radius);
+  transition: opacity 0.15s;
+}
+.report-form button:hover, .share button:hover, .receive button:hover { opacity: 0.85; }
+button:disabled { opacity: 0.5; }
+
+label { font-size: 13px; color: var(--muted); }
+
+.create-form { display: flex; gap: 8px; margin-top: 16px; }
+.create-form button { flex: none; }
+.lead { margin: 0; color: var(--muted); }
+.error { color: var(--accent); font-size: 13px; }
+
+/* 生存報告 */
+.report-form { display: flex; flex-direction: column; gap: 10px; }
+.report-form h2 { margin: 0; }
+.field-row { display: flex; justify-content: space-between; align-items: baseline; }
+.field-row output { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--fg); }
+.ticks { display: flex; justify-content: space-between; font-size: 11px; color: var(--subtle); font-variant-numeric: tabular-nums; }
+.checkbox { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--fg); }
+.checkbox input { accent-color: var(--fg); }
+.report-form button { margin-top: 6px; padding: 14px; }
+.hint { margin: 0; font-size: 12px; color: var(--subtle); }
+
+/* --- 災害バナー --- */
+.disaster-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 24px;
+  padding: 12px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent);
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: var(--radius);
+}
+.disaster-banner::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+@keyframes pulse { 50% { opacity: 0.3; } }
+
+/* --- 管理画面 --- */
+.admin-status { padding: 16px; margin-bottom: 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--field); }
+.admin-status.is-disaster { color: var(--accent); background: #fef2f2; border-color: #fecaca; }
+.admin-status p { margin: 2px 0; }
+.admin-status-label { font-size: 18px; font-weight: 600; }
+.admin-actions button { width: 100%; padding: 14px; }
+.admin-actions button[value="start"] { background: var(--accent); }
+.button-link { margin-top: 20px; padding: 0; background: none; border: none; color: var(--muted); font-size: 13px; text-decoration: underline; }
+
+/* =========================================================
+   カード（見た目だけ）。元気度に応じて上から燃えて短くなっていく
+   段階は燃え残っている割合を 10% 単位で表す（burn-10＝無傷 〜 burn-1＝1 割、burn-0＝灰）。
+   断面は 3 層で作る：本体＝炭、::before＝赤く残る火、::after＝紙。
+   同じギザギザを少しずつ下にずらして重ねるので、縁に沿って炭と火が見える。
+   段階が変わるときに形を滑らかに変えられるよう、どの層も同じ頂点数（12 点）にそろえる。
+   ========================================================= */
 .card-frame {
   position: relative;
   aspect-ratio: 3 / 2;  /* 燃えて小さくなっても、下の情報の位置がずれないよう枠の大きさは固定する */
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.08)) drop-shadow(0 8px 24px rgba(0, 0, 0, 0.08));
 }
 
 .card {
+  --edge: 0%;  /* 燃え残っている部分の上端（火の粉の位置に使う） */
   position: absolute;
   inset: 0;
-  background: var(--paper);
-  border-radius: 6px;
-  padding: 24px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-  transition: clip-path 0.8s ease, background 0.8s ease;
+  background: var(--char);
+  transition: clip-path 1.6s ease-in-out;
+}
+.card::before, .card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transition: clip-path 1.6s ease-in-out, background 1.6s ease-in-out;
+}
+/* 赤く残る火 */
+.card::before { background: linear-gradient(180deg, #ff9b45, var(--ember-hot) 35%, var(--ember) 60%, #6b1a0c); }
+/* 紙 */
+.card::after {
+  background:
+    radial-gradient(ellipse at 30% 40%, rgba(255, 255, 255, 0.35), transparent 60%),
+    var(--paper);
 }
 
-.card-label { margin: 0; font-size: 0.75rem; letter-spacing: 0.3em; color: var(--muted); }
-
-/* 75〜51：縁が焦げる */
-.burn-scorched {
-  background: radial-gradient(ellipse at center, var(--paper) 55%, #c9a46a 80%, #5a3b1c 100%);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4), inset 0 0 18px rgba(90, 50, 20, 0.6);
-}
-
-/* 50〜26：上半分が燃え落ちる */
-.burn-half {
-  background: radial-gradient(ellipse at bottom, var(--paper) 30%, #b88850 70%, #3b2410 100%);
-  clip-path: polygon(0 48%, 9% 41%, 18% 50%, 29% 39%, 41% 47%, 52% 37%, 63% 46%, 74% 36%, 86% 45%, 100% 38%, 100% 100%, 0 100%);
-  box-shadow: none;
-}
-
-/* 25〜1：燃えかすだけが残る */
-.burn-dying {
-  background: radial-gradient(ellipse at bottom, #e9cfa0 10%, #a0703a 50%, #2a180a 100%);
-  clip-path: polygon(0 80%, 12% 72%, 23% 83%, 35% 70%, 47% 79%, 58% 68%, 70% 78%, 82% 69%, 92% 77%, 100% 71%, 100% 100%, 0 100%);
-  box-shadow: none;
-  filter: drop-shadow(0 -4px 8px rgba(232, 101, 43, 0.8));
-}
+/* 燃えている段階は、縁の赤い火がゆらめく。残りが少ないほど速い */
+.burn-1::before, .burn-2::before, .burn-3::before, .burn-4::before, .burn-5::before, .burn-6::before, .burn-7::before, .burn-8::before, .burn-9::before { animation: glow 1.1s ease-in-out infinite alternate; }
+.burn-1::before, .burn-2::before, .burn-3::before { animation-duration: 0.7s; }
 
 /* 0：燃え尽きて灰だけが残る */
-.burn-ash {
-  background: #4a4744;
-  clip-path: polygon(0 96%, 10% 93%, 22% 97%, 35% 92%, 48% 96%, 61% 93%, 74% 97%, 87% 92%, 100% 95%, 100% 100%, 0 100%);
-  box-shadow: none;
-}
-.burn-half .card-label, .burn-dying .card-label, .burn-ash .card-label { display: none; }
+.burn-0 { background: #2b2724; }
+.burn-0::before { background: #5a3328; }
+.burn-0::after { background: #7d766d; }
 
+/* 段階ごとの形と、断面近くの焦げ色 */
+.burn-0 { clip-path: polygon(0% 97%, 9% 94%, 18% 98%, 29% 93%, 41% 97%, 52% 93%, 63% 96%, 74% 92%, 86% 96%, 100% 94%, 100% 100%, 0 100%); }
+.burn-0::before { clip-path: polygon(0% 97.5%, 9% 94.5%, 18% 98.5%, 29% 93.5%, 41% 97.5%, 52% 93.5%, 63% 96.5%, 74% 92.5%, 86% 96.5%, 100% 94.5%, 100% 100%, 0 100%); }
+.burn-0::after { clip-path: polygon(0% 98%, 9% 95%, 18% 99%, 29% 94%, 41% 98%, 52% 94%, 63% 97%, 74% 93%, 86% 97%, 100% 95%, 100% 100%, 0 100%); }
+.burn-1 { clip-path: polygon(0% 94.2%, 9% 91.2%, 18% 95%, 29% 90.4%, 41% 93.8%, 52% 89.6%, 63% 93.3%, 74% 89.2%, 86% 92.9%, 100% 90%, 100% 100%, 0 100%); }
+.burn-1::before { clip-path: polygon(0% 95%, 9% 92.4%, 18% 95.8%, 29% 91.8%, 41% 94.7%, 52% 90.8%, 63% 94.1%, 74% 90.3%, 86% 93.9%, 100% 90.9%, 100% 100%, 0 100%); }
+.burn-1::after { clip-path: polygon(0% 95.8%, 9% 93.6%, 18% 96.6%, 29% 92.9%, 41% 95.6%, 52% 92%, 63% 95%, 74% 91.4%, 86% 94.9%, 100% 91.8%, 100% 100%, 0 100%); }
+.burn-1::after { background: linear-gradient(180deg, #2e1a0c 91%, #6b3f19 93%, #a8692d 95%, var(--paper-burnt) 98%, var(--paper) 100%); }
+.burn-1, .frame-1 { --edge: 90%; }
+.burn-2 { clip-path: polygon(0% 90%, 9% 83%, 18% 92%, 29% 81%, 41% 89%, 52% 79%, 63% 88%, 74% 78%, 86% 87%, 100% 80%, 100% 100%, 0 100%); }
+.burn-2::before { clip-path: polygon(0% 92%, 9% 85.8%, 18% 93.8%, 29% 84.2%, 41% 91.2%, 52% 82%, 63% 89.9%, 74% 80.7%, 86% 89.4%, 100% 82.1%, 100% 100%, 0 100%); }
+.burn-2::after { clip-path: polygon(0% 94%, 9% 88.6%, 18% 95.8%, 29% 87%, 41% 93.4%, 52% 84.8%, 63% 92.1%, 74% 83.4%, 86% 91.7%, 100% 84.2%, 100% 100%, 0 100%); }
+.burn-2::after { background: linear-gradient(180deg, #2e1a0c 82%, #6b3f19 87%, #a8692d 93%, var(--paper-burnt) 100%, var(--paper) 100%); }
+.burn-2, .frame-2 { --edge: 80%; }
+.burn-3 { clip-path: polygon(0% 80%, 9% 73%, 18% 82%, 29% 71%, 41% 79%, 52% 69%, 63% 78%, 74% 68%, 86% 77%, 100% 70%, 100% 100%, 0 100%); }
+.burn-3::before { clip-path: polygon(0% 82%, 9% 75.8%, 18% 83.8%, 29% 74.2%, 41% 81.2%, 52% 72%, 63% 79.9%, 74% 70.7%, 86% 79.4%, 100% 72.1%, 100% 100%, 0 100%); }
+.burn-3::after { clip-path: polygon(0% 84%, 9% 78.6%, 18% 85.8%, 29% 77%, 41% 83.4%, 52% 74.8%, 63% 82.1%, 74% 73.4%, 86% 81.7%, 100% 74.2%, 100% 100%, 0 100%); }
+.burn-3::after { background: linear-gradient(180deg, #2e1a0c 72%, #6b3f19 77%, #a8692d 83%, var(--paper-burnt) 90%, var(--paper) 100%); }
+.burn-3, .frame-3 { --edge: 70%; }
+.burn-4 { clip-path: polygon(0% 70%, 9% 63%, 18% 72%, 29% 61%, 41% 69%, 52% 59%, 63% 68%, 74% 58%, 86% 67%, 100% 60%, 100% 100%, 0 100%); }
+.burn-4::before { clip-path: polygon(0% 72%, 9% 65.8%, 18% 73.8%, 29% 64.2%, 41% 71.2%, 52% 62%, 63% 69.9%, 74% 60.7%, 86% 69.4%, 100% 62.1%, 100% 100%, 0 100%); }
+.burn-4::after { clip-path: polygon(0% 74%, 9% 68.6%, 18% 75.8%, 29% 67%, 41% 73.4%, 52% 64.8%, 63% 72.1%, 74% 63.4%, 86% 71.7%, 100% 64.2%, 100% 100%, 0 100%); }
+.burn-4::after { background: linear-gradient(180deg, #2e1a0c 62%, #6b3f19 67%, #a8692d 73%, var(--paper-burnt) 80%, var(--paper) 100%); }
+.burn-4, .frame-4 { --edge: 60%; }
+.burn-5 { clip-path: polygon(0% 60%, 9% 53%, 18% 62%, 29% 51%, 41% 59%, 52% 49%, 63% 58%, 74% 48%, 86% 57%, 100% 50%, 100% 100%, 0 100%); }
+.burn-5::before { clip-path: polygon(0% 62%, 9% 55.8%, 18% 63.8%, 29% 54.2%, 41% 61.2%, 52% 52%, 63% 59.9%, 74% 50.7%, 86% 59.4%, 100% 52.1%, 100% 100%, 0 100%); }
+.burn-5::after { clip-path: polygon(0% 64%, 9% 58.6%, 18% 65.8%, 29% 57%, 41% 63.4%, 52% 54.8%, 63% 62.1%, 74% 53.4%, 86% 61.7%, 100% 54.2%, 100% 100%, 0 100%); }
+.burn-5::after { background: linear-gradient(180deg, #2e1a0c 52%, #6b3f19 57%, #a8692d 63%, var(--paper-burnt) 70%, var(--paper) 90%); }
+.burn-5, .frame-5 { --edge: 50%; }
+.burn-6 { clip-path: polygon(0% 50%, 9% 43%, 18% 52%, 29% 41%, 41% 49%, 52% 39%, 63% 48%, 74% 38%, 86% 47%, 100% 40%, 100% 100%, 0 100%); }
+.burn-6::before { clip-path: polygon(0% 52%, 9% 45.8%, 18% 53.8%, 29% 44.2%, 41% 51.2%, 52% 42%, 63% 49.9%, 74% 40.7%, 86% 49.4%, 100% 42.1%, 100% 100%, 0 100%); }
+.burn-6::after { clip-path: polygon(0% 54%, 9% 48.6%, 18% 55.8%, 29% 47%, 41% 53.4%, 52% 44.8%, 63% 52.1%, 74% 43.4%, 86% 51.7%, 100% 44.2%, 100% 100%, 0 100%); }
+.burn-6::after { background: linear-gradient(180deg, #2e1a0c 42%, #6b3f19 47%, #a8692d 53%, var(--paper-burnt) 60%, var(--paper) 80%); }
+.burn-6, .frame-6 { --edge: 40%; }
+.burn-7 { clip-path: polygon(0% 40%, 9% 33%, 18% 42%, 29% 31%, 41% 39%, 52% 29%, 63% 38%, 74% 28%, 86% 37%, 100% 30%, 100% 100%, 0 100%); }
+.burn-7::before { clip-path: polygon(0% 42%, 9% 35.8%, 18% 43.8%, 29% 34.2%, 41% 41.2%, 52% 32%, 63% 39.9%, 74% 30.7%, 86% 39.4%, 100% 32.1%, 100% 100%, 0 100%); }
+.burn-7::after { clip-path: polygon(0% 44%, 9% 38.6%, 18% 45.8%, 29% 37%, 41% 43.4%, 52% 34.8%, 63% 42.1%, 74% 33.4%, 86% 41.7%, 100% 34.2%, 100% 100%, 0 100%); }
+.burn-7::after { background: linear-gradient(180deg, #2e1a0c 32%, #6b3f19 37%, #a8692d 43%, var(--paper-burnt) 50%, var(--paper) 70%); }
+.burn-7, .frame-7 { --edge: 30%; }
+.burn-8 { clip-path: polygon(0% 30%, 9% 23%, 18% 32%, 29% 21%, 41% 29%, 52% 19%, 63% 28%, 74% 18%, 86% 27%, 100% 20%, 100% 100%, 0 100%); }
+.burn-8::before { clip-path: polygon(0% 32%, 9% 25.8%, 18% 33.8%, 29% 24.2%, 41% 31.2%, 52% 22%, 63% 29.9%, 74% 20.7%, 86% 29.4%, 100% 22.1%, 100% 100%, 0 100%); }
+.burn-8::after { clip-path: polygon(0% 34%, 9% 28.6%, 18% 35.8%, 29% 27%, 41% 33.4%, 52% 24.8%, 63% 32.1%, 74% 23.4%, 86% 31.7%, 100% 24.2%, 100% 100%, 0 100%); }
+.burn-8::after { background: linear-gradient(180deg, #2e1a0c 22%, #6b3f19 27%, #a8692d 33%, var(--paper-burnt) 40%, var(--paper) 60%); }
+.burn-8, .frame-8 { --edge: 20%; }
+.burn-9 { clip-path: polygon(0% 20%, 9% 13%, 18% 22%, 29% 11%, 41% 19%, 52% 9%, 63% 18%, 74% 8%, 86% 17%, 100% 10%, 100% 100%, 0 100%); }
+.burn-9::before { clip-path: polygon(0% 22%, 9% 15.8%, 18% 23.8%, 29% 14.2%, 41% 21.2%, 52% 12%, 63% 19.9%, 74% 10.7%, 86% 19.4%, 100% 12.1%, 100% 100%, 0 100%); }
+.burn-9::after { clip-path: polygon(0% 24%, 9% 18.6%, 18% 25.8%, 29% 17%, 41% 23.4%, 52% 14.8%, 63% 22.1%, 74% 13.4%, 86% 21.7%, 100% 14.2%, 100% 100%, 0 100%); }
+.burn-9::after { background: linear-gradient(180deg, #2e1a0c 12%, #6b3f19 17%, #a8692d 23%, var(--paper-burnt) 30%, var(--paper) 50%); }
+.burn-9, .frame-9 { --edge: 10%; }
+.burn-10 { clip-path: polygon(0% 0%, 9% 0%, 18% 0%, 29% 0%, 41% 0%, 52% 0%, 63% 0%, 74% 0%, 86% 0%, 100% 0%, 100% 100%, 0 100%); }
+.burn-10::before { clip-path: polygon(0% 0%, 9% 0%, 18% 0%, 29% 0%, 41% 0%, 52% 0%, 63% 0%, 74% 0%, 86% 0%, 100% 0%, 100% 100%, 0 100%); }
+.burn-10::after { clip-path: polygon(0% 0%, 9% 0%, 18% 0%, 29% 0%, 41% 0%, 52% 0%, 63% 0%, 74% 0%, 86% 0%, 100% 0%, 100% 100%, 0 100%); }
+
+/* 火の粉（枠側に置くので、燃え落ちた部分の上にも舞い上がる） */
+.card-frame.frame-1::after, .card-frame.frame-2::after, .card-frame.frame-3::after, .card-frame.frame-4::after, .card-frame.frame-5::after, .card-frame.frame-6::after, .card-frame.frame-7::after, .card-frame.frame-8::after, .card-frame.frame-9::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  top: calc(var(--edge) + 2%);
+  box-shadow:
+    30px 0 2px #ff9a3c, 90px 6px 2px var(--ember), 150px -4px 2px #ffc266,
+    210px 4px 2px #ff7a1a, 270px -2px 2px var(--ember), 330px 6px 2px #ff9a3c;
+  animation: embers 2.4s ease-out infinite;
+  pointer-events: none;
+}
+.card-frame.frame-1::after, .card-frame.frame-2::after, .card-frame.frame-3::after { animation-duration: 1.6s; }
+
+/* 灰から立ちのぼる煙 */
+.card-frame.frame-0::after {
+  content: "";
+  position: absolute;
+  left: 20%;
+  right: 20%;
+  bottom: 4%;
+  height: 40%;
+  background: radial-gradient(ellipse at bottom, rgba(90, 80, 70, 0.35), transparent 70%);
+  filter: blur(8px);
+  animation: smoke 4s ease-out infinite;
+  pointer-events: none;
+}
+
+@keyframes glow {
+  0% { filter: brightness(0.85); }
+  100% { filter: brightness(1.35) saturate(1.2); }
+}
+@keyframes embers {
+  0% { transform: translateY(0); opacity: 1; }
+  100% { transform: translateY(-70px); opacity: 0; }
+}
+@keyframes smoke {
+  0% { transform: translateY(0) scale(0.8); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: translateY(-40px) scale(1.3); opacity: 0; }
+}
+
+/* 動きを減らす設定の人には、アニメーションを止める */
+@media (prefers-reduced-motion: reduce) {
+  .card, .card::before, .card::after, .card-frame::after { animation: none !important; transition: none !important; }
+}
+
+/* --- カードの下の情報 --- */
 .card-info { margin-top: 16px; }
+.card-info p { margin: 0; }
+.card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.card-name { font-size: 22px; font-weight: 600; }
+.card-vitality { font-size: 13px; color: var(--muted); white-space: nowrap; }
+.card-vitality strong { font-size: 28px; font-weight: 600; color: var(--fg); font-variant-numeric: tabular-nums; }
+.is-low .card-vitality strong, .is-low .held-vitality strong { color: var(--accent); }
+.card-reported { display: block; text-align: right; font-size: 11px; color: var(--subtle); }
+.card-comment { margin-top: 6px !important; white-space: pre-wrap; word-break: break-word; }
+.card-meta { margin-top: 4px !important; font-size: 12px; color: var(--subtle); }
+.burn-note { margin: 12px 0 0; font-size: 13px; color: var(--accent); }
 
-.card-reported { font-size: 0.75rem; color: var(--muted); }
-.burn-note { font-size: 0.85rem; color: var(--accent); margin: 8px 0 0; }
-
-h1 a { color: inherit; text-decoration: none; }
-a { color: var(--accent); }
-
-.share, .receive { margin-top: 32px; display: flex; flex-direction: column; gap: 8px; }
-.share h2 { font-size: 1rem; margin: 0; }
-.share p { margin: 0; font-size: 0.9rem; }
-.share input { padding: 12px; font-size: 0.85rem; border-radius: 6px; border: none; background: #2a2a30; color: var(--fg); }
-.share button, .receive button {
-  width: 100%;
-  padding: 14px;
-  font-size: 1.05rem;
-  font-weight: bold;
-  border: none;
-  border-radius: 6px;
-  background: var(--accent);
-  color: #fff;
-}
-.share-note { font-size: 0.8rem !important; color: var(--muted); }
+/* --- 交換 --- */
+.share-row { display: flex; gap: 8px; }
+.share-row input { min-width: 0; font-size: 13px; color: var(--muted); }
+.share-row button { flex: none; }
+.share-note { margin: 8px 0 0; font-size: 12px; color: var(--subtle); }
+.receive { display: flex; flex-direction: column; gap: 8px; }
+.receive p { margin: 0; }
+.receive a { text-decoration: underline; }
 
 /* --- 手持ちカード一覧 --- */
-.held { margin-top: 32px; }
-.held h2 { font-size: 1rem; margin: 0 0 8px; }
-.held-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.held-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.held-list li { border-bottom: 1px solid var(--line); }
 .held-item {
   display: flex;
-  gap: 12px;
+  gap: 14px;
   align-items: center;
-  padding: 12px;
-  border-radius: 6px;
-  background: #2a2a30;
-  color: var(--fg);
+  padding: 14px 0;
+  color: inherit;
   text-decoration: none;
 }
-.mini-frame { position: relative; flex: 0 0 72px; aspect-ratio: 3 / 2; }
-.mini-frame .card { padding: 0; border-radius: 3px; box-shadow: none; }
-.held-info { min-width: 0; }
+.mini-frame { position: relative; flex: 0 0 56px; aspect-ratio: 3 / 2; }
+.mini-frame .card, .mini-frame .card::before, .mini-frame .card::after { transition: none; }
+.held-info { flex: 1; min-width: 0; }
 .held-info p { margin: 0; }
-.held-name { font-weight: bold; }
-.held-vitality { font-size: 0.85rem; }
-.held-vitality strong { color: var(--accent); font-size: 1.1rem; }
-.held-comment { font-size: 0.8rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.held-meta { font-size: 0.75rem; color: var(--muted); }
+.held-name { font-weight: 600; }
+.held-comment { font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.held-meta { font-size: 12px; color: var(--subtle); }
+.held-vitality { flex: none; text-align: right; font-size: 11px; color: var(--subtle); }
+.held-vitality strong { display: block; font-size: 22px; font-weight: 600; color: var(--fg); font-variant-numeric: tabular-nums; line-height: 1.1; }
 
 /* --- 位置情報 --- */
-.checkbox { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; }
-.arrow { display: inline-block; color: var(--accent); font-weight: bold; }
-.held-place { font-size: 0.85rem; }
-.place { margin-top: 24px; display: flex; flex-direction: column; gap: 8px; }
-.place-relative { margin: 0; font-size: 1.05rem; font-weight: bold; }
-.place-relative .arrow { font-size: 1.4rem; }
-.map { height: 280px; border-radius: 6px; }
-.report-form button:disabled { opacity: 0.6; }
+.arrow { display: inline-block; font-weight: 600; }
+.place { display: flex; flex-direction: column; gap: 10px; }
+.place-relative { margin: 0; font-size: 15px; font-weight: 600; }
+.map { height: 260px; border-radius: var(--radius); border: 1px solid var(--line); }

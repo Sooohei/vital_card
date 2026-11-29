@@ -30,7 +30,7 @@ def test_交換したカードが元気度の低い順に一覧で見える():
     positions = [text.index(n) for n in ("危ない人", "普通の人", "元気な人")]
     assert positions == sorted(positions)
     assert "危ない人のコメント" in text
-    assert "burn-dying" in text and "burn-half" in text and "burn-fresh" in text
+    assert "burn-1" in text and "burn-5" in text and "burn-9" in text
 
 
 def test_一覧から相手のカードページへ移動できる():
