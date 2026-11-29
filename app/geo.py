@@ -16,6 +16,16 @@ class Relative:
     direction: str  # 8 方位
 
     @property
+    def dx(self) -> float:
+        """北を上にした画面での、相手の方向の横成分（右が正）。"""
+        return round(math.sin(math.radians(self.bearing)), 3)
+
+    @property
+    def dy(self) -> float:
+        """北を上にした画面での、相手の方向の縦成分（下が正。画面の座標に合わせる）。"""
+        return round(-math.cos(math.radians(self.bearing)), 3)
+
+    @property
     def distance_label(self) -> str:
         if self.distance_km < 1:
             return f"{round(self.distance_km * 1000)} m"

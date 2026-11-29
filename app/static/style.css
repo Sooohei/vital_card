@@ -460,3 +460,16 @@ label { font-size: 13px; color: var(--muted); }
 .place { display: flex; flex-direction: column; gap: 10px; }
 .place-relative { margin: 0; font-size: 15px; font-weight: 600; }
 .map { height: 260px; border-radius: var(--radius); border: 1px solid var(--line); }
+
+/* --- 方角に動くカード：北を上として、相手のいる方へ少し進んでは戻る --- */
+body { overflow-x: clip; }  /* 動いたカードで横スクロールが出ないようにする */
+.crawl.is-moving .card-frame { animation: crawl 2.6s ease-in-out infinite; }
+@keyframes crawl {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  35% { transform: translate(calc(var(--dx) * 10px), calc(var(--dy) * 10px)) rotate(calc(var(--dx) * 1.5deg)); }
+  55% { transform: translate(calc(var(--dx) * 18px), calc(var(--dy) * 18px)) rotate(calc(var(--dx) * -1deg)); }
+}
+.place-relative .hint { font-weight: 400; }
+@media (prefers-reduced-motion: reduce) {
+  .crawl.is-moving .card-frame { animation: none; }
+}

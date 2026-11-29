@@ -14,6 +14,8 @@ from app.web import SessionDep, templates
 
 router = APIRouter(prefix="/c")
 
+MAP_THRESHOLD = 25  # これ以下の元気度のときだけ地図を出す
+
 
 def find_card(session: Session, public_id: str) -> Card:
     card = session.scalar(select(Card).where(Card.public_id == public_id))
@@ -44,12 +46,15 @@ def show_card(request: Request, session: SessionDep, public_id: str):
     card = find_card(session, public_id)
     mine = current_card(request, session)
     disaster = get_disaster(session)
+    vital = compute_vital(card, disaster)
     return templates.TemplateResponse(
         request,
         "card.html",
         {
             "card": card,
-            "vital": compute_vital(card, disaster),
+            "vital": vital,
+            # 地図は元気度が低い（25 以下）ときだけ出す
+            "show_map": card.has_location and vital.current <= MAP_THRESHOLD,
             "disaster": disaster,
             "mine": mine,
             "is_self": mine is not None and mine.id == card.id,

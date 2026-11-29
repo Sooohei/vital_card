@@ -95,19 +95,68 @@ def test_自分の位置がなければ方角と距離は出さない():
     assert "へ " not in me.get("/cards").text.split("持っているカード")[1]
 
 
-def test_カードページに地図と方角が出る():
+def test_カード詳細では相手の方角へカードが動き元気度が高ければ地図は出さない():
     me, _ = device("地図の自分")
     other, other_id = device("地図の相手")
     report(me, TOKYO)
-    report(other, SHINJUKU)
+    report(other, SHINJUKU, vitality=80)
+    me.post(f"/c/{other_id}/receive")
+    text = me.get(f"/c/{other_id}").text
+    assert "あなたから西へ" in text
+    assert "crawl is-moving" in text
+    assert 'id="map"' not in text
+    assert "leaflet" not in text
+
+
+def test_元気度25以下のときだけ地図を出す():
+    me, _ = device("地図25の自分")
+    other, other_id = device("地図25の相手")
+    report(me, TOKYO)
+    report(other, SHINJUKU, vitality=26)
+    assert 'id="map"' not in me.get(f"/c/{other_id}").text
+    report(other, SHINJUKU, vitality=25)
     text = me.get(f"/c/{other_id}").text
     assert 'id="map"' in text
     assert "leaflet" in text
-    assert "あなたから西へ" in text
 
 
-def test_位置を送っていないカードには地図を出さない():
-    _, other_id = device("地図なし")
-    text = TestClient(app).get(f"/c/{other_id}").text
-    assert 'id="map"' not in text
-    assert "位置情報はまだ送られていません" in text
+def test_方角の向きに合わせて動く向きを決める():
+    from app.geo import Relative
+
+    west = Relative(1.0, 270.0, "西")
+    assert (west.dx, west.dy) == (-1.0, 0.0)
+    north = Relative(1.0, 0.0, "北")
+    assert (north.dx, north.dy) == (0.0, -1.0)  # 画面の上（y がマイナス）へ動く
+
+
+def test_カード詳細の動く向きは相手の方角に一致する():
+    me, _ = device("向きの自分")
+    other, other_id = device("向きの相手")
+    report(me, TOKYO)
+    report(other, SHINJUKU)
+    text = me.get(f"/c/{other_id}").text
+    dx = float(text.split("--dx: ")[1].split(";")[0])
+    assert dx < -0.9  # 新宿は東京駅のほぼ西
+
+
+def test_位置がなければカードは動かず案内を出す():
+    me, _ = device("位置なし詳細の自分")
+    other, other_id = device("位置なし詳細の相手")
+    report(other, SHINJUKU)
+    text = me.get(f"/c/{other_id}").text
+    assert "is-moving" not in text
+    assert "あなたが位置情報付きで報告すると" in text
+
+    _, silent_id = device("位置を送らない相手")
+    assert "まだ位置情報を送っていません" in me.get(f"/c/{silent_id}").text
+
+
+def test_方角の表示はリアルタイム更新の対象に入り地図は入らない():
+    me, _ = device("ライブ方角の自分")
+    other, other_id = device("ライブ方角の相手")
+    report(me, TOKYO)
+    report(other, SHINJUKU, vitality=10)
+    text = me.get(f"/c/{other_id}").text
+    live = text[text.index('data-live="card"'):text.index('class="place"')]
+    assert "あなたから西へ" in live
+    assert 'id="map"' not in live

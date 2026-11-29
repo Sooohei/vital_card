@@ -1,6 +1,9 @@
-{# カード 1 枚ぶんの表示。c（Card）と vital（燃焼度）を受け取る #}
-<div class="card-frame frame-{{ vital.stage }}" role="img" aria-label="ビブルカード（元気度 {{ vital.current }}）">
-  <div class="card burn-{{ vital.stage }}" data-card="{{ c.public_id }}" data-stage="{{ vital.stage }}">
+{# カード 1 枚ぶんの表示。c（Card）と vital（燃焼度）を受け取る。
+   move（Relative）を渡すと、カードが相手の方角へ動く #}
+<div class="crawl {{ 'is-moving' if move }}"{% if move %} style="--dx: {{ move.dx }}; --dy: {{ move.dy }}"{% endif %}>
+  <div class="card-frame frame-{{ vital.stage }}" role="img" aria-label="ビブルカード（元気度 {{ vital.current }}）">
+    <div class="card burn-{{ vital.stage }}" data-card="{{ c.public_id }}" data-stage="{{ vital.stage }}">
+    </div>
   </div>
 </div>
 
