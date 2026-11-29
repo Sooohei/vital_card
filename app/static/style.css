@@ -56,3 +56,23 @@ h1 {
 }
 
 .error { color: var(--accent); }
+
+.card-vitality { margin: 4px 0 0; font-size: 0.9rem; }
+.card-vitality strong { font-size: 1.4rem; color: var(--accent); }
+.card-comment { margin: 4px 0 0; font-size: 0.85rem; white-space: pre-wrap; word-break: break-word; }
+
+.report-form { margin-top: 24px; display: flex; flex-direction: column; gap: 8px; }
+.report-form h2 { font-size: 1rem; margin: 0; }
+.report-form input[type="range"] { width: 100%; accent-color: var(--accent); }
+.report-form textarea { padding: 12px; font-size: 1rem; border-radius: 6px; border: none; resize: vertical; }
+.report-form button {
+  margin-top: 8px;
+  padding: 14px;
+  font-size: 1.05rem;
+  font-weight: bold;
+  border: none;
+  border-radius: 6px;
+  background: var(--accent);
+  color: #fff;
+}
+.ticks { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--muted); }

@@ -1,11 +1,11 @@
 import logging
 import re
-from datetime import timedelta, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Annotated
 
-from fastapi import Depends, FastAPI, Form, Request
-from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse
+from fastapi import Depends, FastAPI, Form, HTTPException, Request
+from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from sqlalchemy import select
@@ -25,6 +25,7 @@ from app.security import (
 BASE_DIR = Path(__file__).resolve().parent
 JST = timezone(timedelta(hours=9))
 NAME_MAX = 30
+COMMENT_MAX = 140
 COOKIE_MAX_AGE = 60 * 60 * 24 * 365  # 1 年
 
 logger = logging.getLogger(__name__)
@@ -35,7 +36,16 @@ app.add_middleware(BasicAuthMiddleware)
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
 
 templates = Jinja2Templates(directory=BASE_DIR / "templates")
-templates.env.filters["jst"] = lambda dt: dt.astimezone(JST).strftime("%Y/%m/%d %H:%M")
+
+
+def to_jst(dt: datetime) -> str:
+    # SQLite はタイムゾーンを保存しないため、情報が無ければ UTC とみなす
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    return dt.astimezone(JST).strftime("%Y/%m/%d %H:%M")
+
+
+templates.env.filters["jst"] = to_jst
 
 SessionDep = Annotated[Session, Depends(get_session)]
 
@@ -63,10 +73,47 @@ def robots() -> str:
     return (BASE_DIR / "static" / "robots.txt").read_text()
 
 
+def set_owner_cookie(response: Response, token: str) -> None:
+    """持ち主トークンを Cookie に入れる。呼ぶたびに有効期限が延びる。"""
+    response.set_cookie(
+        OWNER_COOKIE,
+        token,
+        max_age=COOKIE_MAX_AGE,
+        httponly=True,  # JS から読めないようにする
+        samesite="lax",  # 他サイトからのフォーム送信に Cookie を付けない
+        secure=is_secure_env(),
+    )
+
+
 @app.get("/", response_class=HTMLResponse)
 def index(request: Request, session: SessionDep):
     card = current_card(request, session)
-    return templates.TemplateResponse(request, "index.html", {"card": card})
+    response = templates.TemplateResponse(request, "index.html", {"card": card})
+    if card:
+        # 使っている限り Cookie が切れないよう、アクセスのたびに期限を延ばす
+        set_owner_cookie(response, request.cookies[OWNER_COOKIE])
+    return response
+
+
+@app.post("/report")
+def report(
+    request: Request,
+    session: SessionDep,
+    vitality: Annotated[int, Form(ge=0, le=100)],
+    comment: Annotated[str, Form(max_length=COMMENT_MAX)] = "",
+):
+    card = current_card(request, session)
+    if card is None:
+        raise HTTPException(status_code=403, detail="このカードの持ち主ではありません")
+
+    card.vitality = vitality
+    card.comment = comment.strip() or None
+    card.last_seen_at = datetime.now(timezone.utc)
+    session.commit()
+
+    response = RedirectResponse("/", status_code=303)
+    set_owner_cookie(response, request.cookies[OWNER_COOKIE])
+    return response
 
 
 @app.post("/cards")
@@ -89,12 +136,5 @@ def create_card(request: Request, session: SessionDep, name: Annotated[str, Form
     session.commit()
 
     response = RedirectResponse("/", status_code=303)
-    response.set_cookie(
-        OWNER_COOKIE,
-        token,
-        max_age=COOKIE_MAX_AGE,
-        httponly=True,  # JS から読めないようにする
-        samesite="lax",  # 他サイトからのフォーム送信に Cookie を付けない
-        secure=is_secure_env(),
-    )
+    set_owner_cookie(response, token)
     return response

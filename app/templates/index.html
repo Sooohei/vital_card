@@ -14,9 +14,39 @@
     {% if card %}
       <section class="card">
         <p class="card-label">VITAL CARD</p>
-        <p class="card-name">{{ card.name }}</p>
+        <div>
+          <p class="card-name">{{ card.name }}</p>
+          <p class="card-vitality">元気度 <strong>{{ card.vitality }}</strong> / 100</p>
+          {% if card.comment %}<p class="card-comment">{{ card.comment }}</p>{% endif %}
+        </div>
         <p class="card-meta">最終更新：{{ card.last_seen_at | jst }}</p>
       </section>
+
+      <form method="post" action="/report" class="report-form">
+        <h2>生存報告</h2>
+        <label for="vitality">元気度：<output id="vitality-value">{{ card.vitality }}</output></label>
+        <input type="range" id="vitality" name="vitality" min="0" max="100" step="1"
+               value="{{ card.vitality }}" list="vitality-ticks">
+        <datalist id="vitality-ticks">
+          <option value="0" label="0"></option>
+          <option value="25" label="25"></option>
+          <option value="50" label="50"></option>
+          <option value="75" label="75"></option>
+          <option value="100" label="100"></option>
+        </datalist>
+        <div class="ticks" aria-hidden="true"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
+
+        <label for="comment">いまの状態（任意）</label>
+        <textarea id="comment" name="comment" maxlength="140" rows="3"
+                  placeholder="例：避難所にいます。足を少し怪我しました">{{ card.comment or "" }}</textarea>
+
+        <button type="submit">生きてる！報告する</button>
+      </form>
+      <script>
+        const slider = document.getElementById("vitality");
+        const value = document.getElementById("vitality-value");
+        slider.addEventListener("input", () => { value.textContent = slider.value; });
+      </script>
     {% else %}
       <p>名前を入れて、あなたのカードを作りましょう。</p>
       <form method="post" action="/cards" class="create-form">

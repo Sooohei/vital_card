@@ -45,15 +45,16 @@
 | 秘密情報の流出 | DB 接続文字列やパスワードは Vercel の環境変数に置き、リポジトリには入れない（`.env` は `.gitignore` に入れる） |
 
 ### 命の状態（燃焼度）
-- 平常時はカードは燃えない
-- 管理者が管理画面で災害状態にすると、`max(災害発生時刻, 最終生存報告時刻)` からの経過時間に応じてカードが燃えていく
-- 生存報告をすると無傷に戻る
+- 生存報告では、元気度（0〜100、1 刻み）と状態のコメント（任意）を本人が申告する
+- 平常時は、報告した元気度をそのまま表示する
+- 管理者が管理画面で災害状態にすると、`max(災害発生時刻, 最終生存報告時刻)` からの経過時間に応じて、報告した元気度から減っていき、カードが燃えていく
+- 次の生存報告で、報告した元気度に戻る
 - 将来は地震情報 API で災害状態を自動で切り替える
 
 ### データモデル（初期案）
 | テーブル | カラム | 役割 |
 |---|---|---|
-| `cards` | public_id／owner_token_hash／name／last_seen_at／lat／lng | カード本体 |
+| `cards` | public_id／owner_token_hash／name／vitality（元気度 0〜100）／comment／last_seen_at／lat／lng | カード本体 |
 | `card_links` | holder_card_id／held_card_id | 誰がどのカードを持っているか |
 | `disaster_state` | active／started_at（1 行だけ） | アプリ全体の災害状態 |
 
@@ -113,6 +114,6 @@ cp .env.example .env   # 必要なら値を入れる
 1. Supabase に Free プランで登録し、プロジェクトを作る（クレジットカードは登録しない。Region は Tokyo）
 2. プロジェクト画面の **Connect** から **Transaction pooler** の接続文字列（ポート 6543）をコピーし、`[YOUR-PASSWORD]` をプロジェクト作成時の DB パスワードに置き換える
 3. Vercel の Environment Variables に `DATABASE_URL` として設定し、Redeploy する
-4. テーブルはアプリ起動時に自動で作られる（`Base.metadata.create_all`）
+4. テーブルは初回アクセス時に自動で作られる（`Base.metadata.create_all`）。モデルに列を足した場合は既存テーブルにも列を追加する（列の削除・型変更は手動）
 - サーバーレスでは関数ごとに接続を張り直すため、接続は Supabase の pooler に任せる（`app/db.py`）
 - Free プランは 1 週間アクセスがないと一時停止する。止まった場合は Supabase の画面から再開する
