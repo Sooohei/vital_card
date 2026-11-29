@@ -28,20 +28,8 @@ h1 {
   color: var(--accent);
 }
 
-.card {
-  background: var(--paper);
-  color: var(--ink);
-  border-radius: 6px;
-  padding: 32px 24px;
-  aspect-ratio: 3 / 2;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-}
 
-.card-label { margin: 0; font-size: 0.75rem; letter-spacing: 0.3em; color: var(--muted); }
-.card-name { margin: 0; font-size: 1.8rem; font-weight: bold; }
+.card-name { margin: 0; font-size: 1.6rem; font-weight: bold; }
 .card-meta { margin: 0; font-size: 0.8rem; }
 
 .create-form { display: flex; gap: 8px; }
@@ -103,3 +91,55 @@ h1 {
 }
 .admin-actions .button-secondary { background: #4a4a52; }
 .button-link { margin-top: 16px; background: none; border: none; color: var(--muted); text-decoration: underline; padding: 0; }
+
+/* --- カード（見た目だけ）。燃焼度に応じて全体が燃えていく --- */
+.card-frame {
+  position: relative;
+  aspect-ratio: 3 / 2;  /* 燃えて小さくなっても、下の情報の位置がずれないよう枠の大きさは固定する */
+}
+
+.card {
+  position: absolute;
+  inset: 0;
+  background: var(--paper);
+  border-radius: 6px;
+  padding: 24px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  transition: clip-path 0.8s ease, background 0.8s ease;
+}
+
+.card-label { margin: 0; font-size: 0.75rem; letter-spacing: 0.3em; color: var(--muted); }
+
+/* 75〜51：縁が焦げる */
+.burn-scorched {
+  background: radial-gradient(ellipse at center, var(--paper) 55%, #c9a46a 80%, #5a3b1c 100%);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4), inset 0 0 18px rgba(90, 50, 20, 0.6);
+}
+
+/* 50〜26：上半分が燃え落ちる */
+.burn-half {
+  background: radial-gradient(ellipse at bottom, var(--paper) 30%, #b88850 70%, #3b2410 100%);
+  clip-path: polygon(0 48%, 9% 41%, 18% 50%, 29% 39%, 41% 47%, 52% 37%, 63% 46%, 74% 36%, 86% 45%, 100% 38%, 100% 100%, 0 100%);
+  box-shadow: none;
+}
+
+/* 25〜1：燃えかすだけが残る */
+.burn-dying {
+  background: radial-gradient(ellipse at bottom, #e9cfa0 10%, #a0703a 50%, #2a180a 100%);
+  clip-path: polygon(0 80%, 12% 72%, 23% 83%, 35% 70%, 47% 79%, 58% 68%, 70% 78%, 82% 69%, 92% 77%, 100% 71%, 100% 100%, 0 100%);
+  box-shadow: none;
+  filter: drop-shadow(0 -4px 8px rgba(232, 101, 43, 0.8));
+}
+
+/* 0：燃え尽きて灰だけが残る */
+.burn-ash {
+  background: #4a4744;
+  clip-path: polygon(0 96%, 10% 93%, 22% 97%, 35% 92%, 48% 96%, 61% 93%, 74% 97%, 87% 92%, 100% 95%, 100% 100%, 0 100%);
+  box-shadow: none;
+}
+.burn-half .card-label, .burn-dying .card-label, .burn-ash .card-label { display: none; }
+
+.card-info { margin-top: 16px; }
+
+.card-reported { font-size: 0.75rem; color: var(--muted); }
+.burn-note { font-size: 0.85rem; color: var(--accent); margin: 8px 0 0; }
