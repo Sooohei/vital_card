@@ -41,10 +41,29 @@ def link(session: Session, holder: Card, held: Card) -> None:
 
 
 @router.get("/{public_id}", response_class=HTMLResponse)
-def show_card(request: Request, session: SessionDep, public_id: str):
-    """共有 URL を知っている人は、カードを見ることだけできる。"""
+def share_page(request: Request, session: SessionDep, public_id: str):
+    """共有リンクで開く受け取り専用のページ。受け取り済みなら詳細へ、自分のカードならマイページへ移す。"""
     card = find_card(session, public_id)
     mine = current_card(request, session)
+    if mine is not None and mine.id == card.id:
+        return RedirectResponse("/", status_code=303)
+    if mine is not None and holds(session, mine, card):
+        return RedirectResponse(f"/cards/{public_id}", status_code=303)
+    disaster = get_disaster(session)
+    return templates.TemplateResponse(
+        request,
+        "receive.html",
+        {"card": card, "vital": compute_vital(card, disaster), "disaster": disaster, "mine": mine},
+    )
+
+
+def card_detail(request: Request, session: Session, public_id: str):
+    """手持ちのカードの詳細。カードが相手の方角へ動き、元気度が低いときだけ地図を出す。"""
+    card = find_card(session, public_id)
+    mine = current_card(request, session)
+    if mine is None or mine.id == card.id or not holds(session, mine, card):
+        # 手持ちでないカードの詳細は見せず、受け取りページへ案内する
+        return RedirectResponse(f"/c/{public_id}", status_code=303)
     disaster = get_disaster(session)
     vital = compute_vital(card, disaster)
     return templates.TemplateResponse(
@@ -57,11 +76,8 @@ def show_card(request: Request, session: SessionDep, public_id: str):
             "show_map": card.has_location and vital.current <= MAP_THRESHOLD,
             "disaster": disaster,
             "mine": mine,
-            "is_self": mine is not None and mine.id == card.id,
-            "already_held": (already_held := mine is not None and holds(session, mine, card)),
-            # 手持ちのカードならサイドバーで「カード一覧」を強調する
-            "nav": "cards" if already_held else None,
-            "rel": None if mine is not None and mine.id == card.id else relative(mine, card),
+            "rel": relative(mine, card),
+            "nav": "cards",
         },
     )
 
@@ -77,7 +93,8 @@ def receive_card(request: Request, session: SessionDep, public_id: str):
         link(session, mine, card)
         link(session, card, mine)
         session.commit()
-    return RedirectResponse(f"/c/{public_id}", status_code=303)
+        return RedirectResponse(f"/cards/{public_id}", status_code=303)
+    return RedirectResponse("/", status_code=303)
 
 
 def held_cards(

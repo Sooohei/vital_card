@@ -51,8 +51,9 @@ def test_受け取るとお互いの手持ちに入り相手の状態が見え�
 
     res = b_client.post(f"/c/{a.public_id}/receive")
     assert res.status_code == 200
-    assert "手持ちに入っています" in res.text
+    assert str(res.url).endswith(f"/cards/{a.public_id}")  # 受け取ると詳細ページへ移る
     assert "42" in res.text and "公園にいます" in res.text
+    assert "手持ちに入っています" not in res.text
 
     assert held_names(b) == {"交換A"}
     assert held_names(a) == {"交換B"}
@@ -70,7 +71,8 @@ def test_二回受け取っても重複しない():
 
 def test_自分のカードは受け取れない():
     a_client, a = device_with_card("自分A")
-    assert "これはあなたのカードです" in a_client.get(f"/c/{a.public_id}").text
+    res = a_client.get(f"/c/{a.public_id}", follow_redirects=False)
+    assert res.headers["location"] == "/"  # 自分の共有リンクはマイページへ移す
     a_client.post(f"/c/{a.public_id}/receive")
     assert held_names(a) == set()
 
@@ -87,3 +89,18 @@ def test_共有URLのページから相手の持ち主トークンや他の情�
     page = TestClient(app).get(f"/c/{a.public_id}").text
     assert a.owner_token_hash not in page
     assert "生存報告" not in page  # 報告フォームは持ち主にしか出さない
+
+
+def test_受け取り済みの共有リンクは詳細ページへ移す():
+    _, a = device_with_card("移動A")
+    b_client, _ = device_with_card("移動B")
+    b_client.post(f"/c/{a.public_id}/receive")
+    res = b_client.get(f"/c/{a.public_id}", follow_redirects=False)
+    assert res.headers["location"] == f"/cards/{a.public_id}"
+
+
+def test_手持ちでないカードの詳細は受け取りページへ移す():
+    _, a = device_with_card("詳細不可A")
+    b_client, _ = device_with_card("詳細不可B")
+    res = b_client.get(f"/cards/{a.public_id}", follow_redirects=False)
+    assert res.headers["location"] == f"/c/{a.public_id}"

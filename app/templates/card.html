@@ -13,8 +13,7 @@
     {# 地図は差し替えると表示し直しになるため、カード・方角・情報だけを更新する #}
     <div data-live="card">
       {% with c = card, move = rel %}{% include "_card.html" %}{% endwith %}
-      {% if not is_self %}
-        <p class="place-relative">
+      <p class="place-relative">
           {% if rel %}
             <span class="arrow" style="transform: rotate({{ rel.bearing | round }}deg)" aria-hidden="true">↑</span>
             あなたから{{ rel.direction }}へ {{ rel.distance_label }}
@@ -24,7 +23,6 @@
             <span class="hint">あなたが位置情報付きで報告すると、{{ card.name }}さんのいる方角が分かります。</span>
           {% endif %}
         </p>
-      {% endif %}
     </div>
 
     {# 地図は危ないとき（元気度 25 以下）だけ出す #}
@@ -55,18 +53,4 @@
       </script>
     {% endif %}
 
-    <section class="receive">
-      {% if is_self %}
-        <p>これはあなたのカードです。</p>
-      {% elif already_held %}
-        <p>このカードは手持ちに入っています。</p>
-      {% elif mine %}
-        <form method="post" action="/c/{{ card.public_id }}/receive">
-          <button type="submit">このカードを受け取る</button>
-        </form>
-        <p class="share-note">受け取ると、{{ card.name }}さんの手持ちにもあなたのカードが入ります。</p>
-      {% else %}
-        <p>カードを受け取るには、先に<a href="/">自分のカードを作って</a>ください。作ったあと、もう一度この URL を開いてください。</p>
-      {% endif %}
-    </section>
 {% endblock %}

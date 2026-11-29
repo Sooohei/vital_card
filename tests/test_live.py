@@ -30,9 +30,11 @@ def test_各ページは更新する部分にだけdata_liveを付けて報告�
     assert 'data-live' not in html[html.index('class="report-form'):html.index("</form>")]
 
 
-def test_カードページは地図を差し替え対象に含めない():
+def test_カード詳細は地図を差し替え対象に含めない():
+    me, _ = device("ライブ地図の自分")
     _, public_id = device("ライブ地図")
-    html = TestClient(app).get(f"/c/{public_id}").text
+    me.post(f"/c/{public_id}/receive")
+    html = me.get(f"/cards/{public_id}").text
     assert 'data-live="card"' in html
     assert 'id="map"' not in live_block(html, "card")
 
@@ -42,15 +44,15 @@ def test_取得し直すと相手の報告と災害状態が反映される():
     other, other_id = device("ライブ相手")
     me.post(f"/c/{other_id}/receive")
 
-    before = live_block(me.get("/cards").text, "held")
+    before = live_block(me.get(f"/cards/{other_id}").text, "card")
     assert "公園にいます" not in before
 
     other.post("/report", data={"vitality": "33", "comment": "公園にいます"})
     with open_session() as session:
         start_disaster(session)
     try:
-        html = me.get("/cards").text
-        assert "公園にいます" in live_block(html, "held")
+        html = me.get(f"/cards/{other_id}").text
+        assert "公園にいます" in live_block(html, "card")
         assert "災害発生中" in live_block(html, "banner")
     finally:
         with open_session() as session:

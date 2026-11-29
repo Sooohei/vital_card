@@ -76,13 +76,13 @@ def test_範囲外の緯度経度は弾く():
     assert load("位置C").lat is None
 
 
-def test_一覧に相手の方角と距離が出る():
+def test_詳細に相手の方角と距離が出る():
     me, _ = device("位置の自分")
     other, other_id = device("横浜の人")
     report(me, TOKYO)
     report(other, YOKOHAMA)
     me.post(f"/c/{other_id}/receive")
-    text = me.get("/cards").text
+    text = me.get(f"/cards/{other_id}").text
     assert "南西へ" in text
     assert " km" in text
 
@@ -92,7 +92,7 @@ def test_自分の位置がなければ方角と距離は出さない():
     other, other_id = device("位置ありの相手")
     report(other, YOKOHAMA)
     me.post(f"/c/{other_id}/receive")
-    assert "へ " not in me.get("/cards").text.split("持っているカード")[1]
+    assert "あなたから" not in me.get(f"/cards/{other_id}").text
 
 
 def test_カード詳細では相手の方角へカードが動き元気度が高ければ地図は出さない():
@@ -101,7 +101,7 @@ def test_カード詳細では相手の方角へカードが動き元気度が�
     report(me, TOKYO)
     report(other, SHINJUKU, vitality=80)
     me.post(f"/c/{other_id}/receive")
-    text = me.get(f"/c/{other_id}").text
+    text = me.get(f"/cards/{other_id}").text
     assert "あなたから西へ" in text
     assert "crawl is-moving" in text
     assert 'id="map"' not in text
@@ -112,10 +112,11 @@ def test_元気度25以下のときだけ地図を出す():
     me, _ = device("地図25の自分")
     other, other_id = device("地図25の相手")
     report(me, TOKYO)
+    me.post(f"/c/{other_id}/receive")
     report(other, SHINJUKU, vitality=26)
-    assert 'id="map"' not in me.get(f"/c/{other_id}").text
+    assert 'id="map"' not in me.get(f"/cards/{other_id}").text
     report(other, SHINJUKU, vitality=25)
-    text = me.get(f"/c/{other_id}").text
+    text = me.get(f"/cards/{other_id}").text
     assert 'id="map"' in text
     assert "leaflet" in text
 
@@ -134,7 +135,8 @@ def test_カード詳細の動く向きは相手の方角に一致する():
     other, other_id = device("向きの相手")
     report(me, TOKYO)
     report(other, SHINJUKU)
-    text = me.get(f"/c/{other_id}").text
+    me.post(f"/c/{other_id}/receive")
+    text = me.get(f"/cards/{other_id}").text
     dx = float(text.split("--dx: ")[1].split(";")[0])
     assert dx < -0.9  # 新宿は東京駅のほぼ西
 
@@ -143,12 +145,14 @@ def test_位置がなければカードは動かず案内を出す():
     me, _ = device("位置なし詳細の自分")
     other, other_id = device("位置なし詳細の相手")
     report(other, SHINJUKU)
-    text = me.get(f"/c/{other_id}").text
+    me.post(f"/c/{other_id}/receive")
+    text = me.get(f"/cards/{other_id}").text
     assert "is-moving" not in text
     assert "あなたが位置情報付きで報告すると" in text
 
     _, silent_id = device("位置を送らない相手")
-    assert "まだ位置情報を送っていません" in me.get(f"/c/{silent_id}").text
+    me.post(f"/c/{silent_id}/receive")
+    assert "まだ位置情報を送っていません" in me.get(f"/cards/{silent_id}").text
 
 
 def test_方角の表示はリアルタイム更新の対象に入り地図は入らない():
@@ -156,7 +160,8 @@ def test_方角の表示はリアルタイム更新の対象に入り地図は�
     other, other_id = device("ライブ方角の相手")
     report(me, TOKYO)
     report(other, SHINJUKU, vitality=10)
-    text = me.get(f"/c/{other_id}").text
+    me.post(f"/c/{other_id}/receive")
+    text = me.get(f"/cards/{other_id}").text
     live = text[text.index('data-live="card"'):text.index('class="place"')]
     assert "あなたから西へ" in live
     assert 'id="map"' not in live
