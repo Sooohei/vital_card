@@ -1,7 +1,7 @@
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 
-from app.db import SessionLocal
+from app.db import open_session
 from app.main import app
 from app.models import Card
 from app.security import OWNER_COOKIE, hash_token
@@ -35,7 +35,7 @@ def test_DBには持ち主トークンそのものではなくハッシュを保
     client.post("/cards", data={"name": "ゾロ"})
     token = client.cookies[OWNER_COOKIE]
 
-    with SessionLocal() as session:
+    with open_session() as session:
         card = session.scalar(select(Card).where(Card.name == "ゾロ"))
     assert card.owner_token_hash == hash_token(token)
     assert card.owner_token_hash != token
@@ -60,7 +60,7 @@ def test_同じ端末で2枚目は作られない():
     client = new_client()
     client.post("/cards", data={"name": "サンジ"})
     client.post("/cards", data={"name": "サンジ2"})
-    with SessionLocal() as session:
+    with open_session() as session:
         assert session.scalar(select(Card).where(Card.name == "サンジ2")) is None
 
 
@@ -75,3 +75,27 @@ def test_名前のHTMLはエスケープされる():
     res = client.post("/cards", data={"name": "<script>x</script>"})
     assert "<script>x</script>" not in res.text
     assert "&lt;script&gt;" in res.text
+
+
+def test_DBにつながらないときは原因を503で表示しパスワードは伏せる(monkeypatch):
+    from sqlalchemy.exc import OperationalError
+
+    from app import db
+
+    def broken():
+        raise OperationalError(
+            "connect", {}, Exception("failed for postgresql://user:secret@host:6543/postgres")
+        )
+
+    monkeypatch.setattr(db, "get_engine", broken)
+    res = new_client().get("/")
+    assert res.status_code == 503
+    assert "OperationalError" in res.text
+    assert "secret" not in res.text
+
+
+def test_DBが壊れていてもrobots_txtは返る(monkeypatch):
+    from app import db
+
+    monkeypatch.setattr(db, "get_engine", lambda: (_ for _ in ()).throw(RuntimeError()))
+    assert new_client().get("/robots.txt").status_code == 200
