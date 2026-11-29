@@ -11,7 +11,12 @@ class Base(DeclarativeBase):
 
 
 def _database_url() -> str:
-    url = os.environ.get("DATABASE_URL", "sqlite:///./local.db")
+    url = os.environ.get("DATABASE_URL")
+    if not url:
+        if os.environ.get("VERCEL"):
+            # Vercel のファイルシステムは書き込めず SQLite は使えないため、設定漏れとして止める
+            raise RuntimeError("DATABASE_URL が未設定です。Vercel の環境変数に設定してください")
+        url = "sqlite:///./local.db"
     # Supabase がくれる接続文字列を psycopg (v3) ドライバ用に読み替える
     if url.startswith("postgres://"):
         url = "postgresql://" + url.removeprefix("postgres://")
