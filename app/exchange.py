@@ -1,0 +1,71 @@
+"""カード交換。共有 URL（/c/{公開 ID}）を開いた人が、そのカードを受け取れる。"""
+
+from fastapi import APIRouter, HTTPException, Request
+from fastapi.responses import HTMLResponse, RedirectResponse
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.burn import compute_vital
+from app.disaster import get_disaster
+from app.models import Card, CardLink
+from app.owner import current_card
+from app.web import SessionDep, templates
+
+router = APIRouter(prefix="/c")
+
+
+def find_card(session: Session, public_id: str) -> Card:
+    card = session.scalar(select(Card).where(Card.public_id == public_id))
+    if card is None:
+        raise HTTPException(status_code=404, detail="カードが見つかりません")
+    return card
+
+
+def holds(session: Session, holder: Card, held: Card) -> bool:
+    return (
+        session.scalar(
+            select(CardLink.id).where(
+                CardLink.holder_card_id == holder.id, CardLink.held_card_id == held.id
+            )
+        )
+        is not None
+    )
+
+
+def link(session: Session, holder: Card, held: Card) -> None:
+    if not holds(session, holder, held):
+        session.add(CardLink(holder_card_id=holder.id, held_card_id=held.id))
+
+
+@router.get("/{public_id}", response_class=HTMLResponse)
+def show_card(request: Request, session: SessionDep, public_id: str):
+    """共有 URL を知っている人は、カードを見ることだけできる。"""
+    card = find_card(session, public_id)
+    mine = current_card(request, session)
+    disaster = get_disaster(session)
+    return templates.TemplateResponse(
+        request,
+        "card.html",
+        {
+            "card": card,
+            "vital": compute_vital(card, disaster),
+            "disaster": disaster,
+            "mine": mine,
+            "is_self": mine is not None and mine.id == card.id,
+            "already_held": mine is not None and holds(session, mine, card),
+        },
+    )
+
+
+@router.post("/{public_id}/receive")
+def receive_card(request: Request, session: SessionDep, public_id: str):
+    """カードを受け取る。交換なので、相手の手持ちにも自分のカードが入る。"""
+    card = find_card(session, public_id)
+    mine = current_card(request, session)
+    if mine is None:
+        raise HTTPException(status_code=403, detail="先に自分のカードを作ってください")
+    if mine.id != card.id:
+        link(session, mine, card)
+        link(session, card, mine)
+        session.commit()
+    return RedirectResponse(f"/c/{public_id}", status_code=303)

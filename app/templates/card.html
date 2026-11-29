@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{{ card.name }}さんのカード - VITAL CARD</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <main>
+    <h1><a href="/">VITAL CARD</a></h1>
+
+    {% if disaster.active %}
+      <p class="disaster-banner" role="alert">災害発生中</p>
+    {% endif %}
+
+    {% with c = card %}{% include "_card.html" %}{% endwith %}
+
+    <section class="receive">
+      {% if is_self %}
+        <p>これはあなたのカードです。</p>
+      {% elif already_held %}
+        <p>このカードは手持ちに入っています。</p>
+      {% elif mine %}
+        <form method="post" action="/c/{{ card.public_id }}/receive">
+          <button type="submit">このカードを受け取る</button>
+        </form>
+        <p class="share-note">受け取ると、{{ card.name }}さんの手持ちにもあなたのカードが入ります。</p>
+      {% else %}
+        <p>カードを受け取るには、先に<a href="/">自分のカードを作って</a>ください。作ったあと、もう一度この URL を開いてください。</p>
+      {% endif %}
+    </section>
+  </main>
+</body>
+</html>

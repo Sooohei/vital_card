@@ -4,29 +4,21 @@ from datetime import datetime, timezone
 from typing import Annotated
 
 from fastapi import FastAPI, Form, HTTPException, Request
-from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse, Response
+from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
-from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
-from sqlalchemy.orm import Session
 
-from app import admin
+from app import admin, exchange
 from app.burn import compute_vital
 from app.db import DatabaseConfigError
 from app.disaster import get_disaster
 from app.models import Card
-from app.security import (
-    OWNER_COOKIE,
-    BasicAuthMiddleware,
-    hash_token,
-    is_secure_env,
-    new_token,
-)
+from app.owner import current_card, set_owner_cookie
+from app.security import OWNER_COOKIE, BasicAuthMiddleware, hash_token, new_token
 from app.web import BASE_DIR, SessionDep, templates
 
 NAME_MAX = 30
 COMMENT_MAX = 140
-COOKIE_MAX_AGE = 60 * 60 * 24 * 365  # 1 年
 
 logger = logging.getLogger(__name__)
 
@@ -35,6 +27,7 @@ app.add_middleware(BasicAuthMiddleware)
 
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
 app.include_router(admin.router)
+app.include_router(exchange.router)
 
 
 @app.exception_handler(SQLAlchemyError)
@@ -48,28 +41,9 @@ def database_error(request: Request, exc: Exception):
     return PlainTextResponse(f"DB に接続できません\n{detail}", status_code=503)
 
 
-def current_card(request: Request, session: Session) -> Card | None:
-    token = request.cookies.get(OWNER_COOKIE)
-    if not token:
-        return None
-    return session.scalar(select(Card).where(Card.owner_token_hash == hash_token(token)))
-
-
 @app.get("/robots.txt", response_class=PlainTextResponse)
 def robots() -> str:
     return (BASE_DIR / "static" / "robots.txt").read_text()
-
-
-def set_owner_cookie(response: Response, token: str) -> None:
-    """持ち主トークンを Cookie に入れる。呼ぶたびに有効期限が延びる。"""
-    response.set_cookie(
-        OWNER_COOKIE,
-        token,
-        max_age=COOKIE_MAX_AGE,
-        httponly=True,  # JS から読めないようにする
-        samesite="lax",  # 他サイトからのフォーム送信に Cookie を付けない
-        secure=is_secure_env(),
-    )
 
 
 @app.get("/", response_class=HTMLResponse)
