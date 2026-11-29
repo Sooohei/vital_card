@@ -16,15 +16,18 @@
     {% endif %}
 
     {% if card %}
-      <section class="card burn-{{ vital.stage }}" aria-label="元気度 {{ vital.current }}">
-        <p class="card-label">VITAL CARD</p>
-        <div>
-          <p class="card-name">{{ card.name }}</p>
-          <p class="card-vitality">元気度 <strong>{{ vital.current }}</strong> / 100
-            {% if vital.current != vital.reported %}<span class="card-reported">（報告時 {{ vital.reported }}）</span>{% endif %}
-          </p>
-          {% if card.comment %}<p class="card-comment">{{ card.comment }}</p>{% endif %}
+      <div class="card-frame" role="img" aria-label="ビブルカード（元気度 {{ vital.current }}）">
+        <div class="card burn-{{ vital.stage }}">
+          <p class="card-label">VITAL CARD</p>
         </div>
+      </div>
+
+      <section class="card-info">
+        <p class="card-name">{{ card.name }}</p>
+        <p class="card-vitality">元気度 <strong>{{ vital.current }}</strong> / 100
+          {% if vital.current != vital.reported %}<span class="card-reported">（報告時 {{ vital.reported }}）</span>{% endif %}
+        </p>
+        {% if card.comment %}<p class="card-comment">{{ card.comment }}</p>{% endif %}
         <p class="card-meta">最終更新：{{ card.last_seen_at | jst }}</p>
       </section>
       {% if vital.next_decay_at %}
