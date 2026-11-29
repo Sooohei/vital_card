@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{% block title %}Vital Card{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/nav.js" defer></script>
+  <script src="/static/burn.js" defer></script>
+  <script src="/static/live.js" defer></script>
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <div class="layout">
+    {# スマホではこのバーのボタンでサイドバーを開く #}
+    <header class="topbar">
+      <button type="button" class="nav-toggle" aria-controls="sidebar" aria-expanded="false" aria-label="メニューを開く">
+        <span></span><span></span><span></span>
+      </button>
+      <a href="/" class="brand">Vital Card</a>
+    </header>
+
+    <nav id="sidebar" class="sidebar" aria-label="メインメニュー">
+      <a href="/" class="brand">Vital Card</a>
+      <ul class="nav-list">
+        <li><a href="/" {% if nav == "mypage" %}aria-current="page"{% endif %}>マイページ</a></li>
+        <li><a href="/cards" {% if nav == "cards" %}aria-current="page"{% endif %}>カード一覧</a></li>
+      </ul>
+    </nav>
+    <div class="nav-backdrop" hidden></div>
+
+    <main>
+      <div data-live="banner">
+        {% if disaster.active %}
+          <p class="disaster-banner" role="alert">{% block banner %}災害発生中{% endblock %}</p>
+        {% endif %}
+      </div>
+
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</body>
+</html>

@@ -14,7 +14,7 @@ def device(name: str, vitality: int | None = None) -> tuple[TestClient, str]:
 
 def test_手持ちがなければ案内を出す():
     me, _ = device("一覧なし")
-    text = me.get("/").text
+    text = me.get("/cards").text
     assert "持っているカード（0）" in text
     assert "まだカードを持っていません" in text
 
@@ -25,7 +25,7 @@ def test_交換したカードが元気度の低い順に一覧で見える():
         _, public_id = device(name, vitality)
         me.post(f"/c/{public_id}/receive")
 
-    text = me.get("/").text
+    text = me.get("/cards").text
     assert "持っているカード（3）" in text
     positions = [text.index(n) for n in ("危ない人", "普通の人", "元気な人")]
     assert positions == sorted(positions)
@@ -37,11 +37,11 @@ def test_一覧から相手のカードページへ移動できる():
     me, _ = device("リンクの自分")
     _, public_id = device("リンク先", 70)
     me.post(f"/c/{public_id}/receive")
-    assert f'href="/c/{public_id}"' in me.get("/").text
+    assert f'href="/c/{public_id}"' in me.get("/cards").text
 
 
 def test_交換した相手の一覧にも自分が出る():
     me, my_id = device("相互の自分", 80)
     other, other_id = device("相互の相手")
     me.post(f"/c/{other_id}/receive")
-    assert "相互の自分" in other.get("/").text
+    assert "相互の自分" in other.get("/cards").text

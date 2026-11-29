@@ -53,7 +53,9 @@ def show_card(request: Request, session: SessionDep, public_id: str):
             "disaster": disaster,
             "mine": mine,
             "is_self": mine is not None and mine.id == card.id,
-            "already_held": mine is not None and holds(session, mine, card),
+            "already_held": (already_held := mine is not None and holds(session, mine, card)),
+            # 手持ちのカードならサイドバーで「カード一覧」を強調する
+            "nav": "cards" if already_held else None,
             "rel": None if mine is not None and mine.id == card.id else relative(mine, card),
         },
     )

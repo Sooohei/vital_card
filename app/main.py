@@ -51,7 +51,6 @@ def index(request: Request, session: SessionDep):
     card = current_card(request, session)
     disaster = get_disaster(session)
     vital = compute_vital(card, disaster) if card else None
-    held = exchange.held_cards(session, card, disaster) if card else []
     response = templates.TemplateResponse(
         request,
         "index.html",
@@ -59,14 +58,28 @@ def index(request: Request, session: SessionDep):
             "card": card,
             "disaster": disaster,
             "vital": vital,
-            "held": held,
             "decay_step": DECAY_STEP,
+            "nav": "mypage",
         },
     )
     if card:
         # 使っている限り Cookie が切れないよう、アクセスのたびに期限を延ばす
         set_owner_cookie(response, request.cookies[OWNER_COOKIE])
     return response
+
+
+@app.get("/cards", response_class=HTMLResponse)
+def cards(request: Request, session: SessionDep):
+    """交換した他人のカードの一覧。自分のカードがなければマイページで作ってもらう。"""
+    card = current_card(request, session)
+    if card is None:
+        return RedirectResponse("/", status_code=303)
+    disaster = get_disaster(session)
+    return templates.TemplateResponse(
+        request,
+        "cards.html",
+        {"disaster": disaster, "held": exchange.held_cards(session, card, disaster), "nav": "cards"},
+    )
 
 
 @app.post("/report")
@@ -106,6 +119,7 @@ def create_card(request: Request, session: SessionDep, name: Annotated[str, Form
             {
                 "card": None,
                 "disaster": get_disaster(session),
+                "nav": "mypage",
                 "error": f"名前は 1〜{NAME_MAX} 文字で入力してください",
             },
             status_code=422,

@@ -1,23 +1,8 @@
-<!doctype html>
-<html lang="ja">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex, nofollow">
-  <title>Vital Card</title>
-  <link rel="stylesheet" href="/static/style.css">
-  <script src="/static/burn.js" defer></script>
-  <script src="/static/live.js" defer></script>
-</head>
-<body>
-  <main>
-    <h1>Vital Card</h1>
+{% extends "base.html" %}
+{% block banner %}災害発生中：生存報告をしてください{% endblock %}
 
-    <div data-live="banner">
-      {% if disaster.active %}
-        <p class="disaster-banner" role="alert">災害発生中：生存報告をしてください</p>
-      {% endif %}
-    </div>
+{% block content %}
+    <h1 class="page-title">マイページ</h1>
 
     {% if card %}
       <div data-live="my-card">
@@ -62,30 +47,6 @@
         <button type="submit" id="report-button">報告する</button>
       </form>
 
-      <section class="held" data-live="held">
-        <h2>持っているカード（{{ held | length }}）</h2>
-        {% if held %}
-          <ul class="held-list">
-            {% for c, v, rel in held %}
-              <li>
-                <a href="/c/{{ c.public_id }}" class="held-item {{ 'is-low' if v.current <= 25 }}">
-                  <div class="mini-frame" aria-hidden="true"><div class="card burn-{{ v.stage }}"></div></div>
-                  <div class="held-info">
-                    <p class="held-name">{{ c.name }}</p>
-                    {% if c.comment %}<p class="held-comment">{{ c.comment }}</p>{% endif %}
-                    <p class="held-meta">
-                      {% if rel %}<span class="arrow" style="transform: rotate({{ rel.bearing | round }}deg)" aria-hidden="true">↑</span> {{ rel.direction }}へ {{ rel.distance_label }} ・ {% endif %}{{ c.last_seen_at | jst }}
-                    </p>
-                  </div>
-                  <p class="held-vitality"><strong>{{ v.current }}</strong>{% if v.current != v.reported %}報告時 {{ v.reported }}{% endif %}</p>
-                </a>
-              </li>
-            {% endfor %}
-          </ul>
-        {% else %}
-          <p class="hint">まだカードを持っていません。下の URL を送って交換しましょう。</p>
-        {% endif %}
-      </section>
 
       <section class="share">
         <h2>カードを交換する</h2>
@@ -149,6 +110,4 @@
       </form>
       {% if error %}<p class="error">{{ error }}</p>{% endif %}
     {% endif %}
-  </main>
-</body>
-</html>
+{% endblock %}

@@ -20,10 +20,11 @@ def live_block(html: str, name: str) -> str:
     return rest[: min(ends)] if ends else rest
 
 
-def test_トップ画面は更新する部分にだけdata_liveを付けて報告フォームは含めない():
+def test_各ページは更新する部分にだけdata_liveを付けて報告フォームは含めない():
     me, _ = device("ライブ自分")
+    assert 'data-live="held"' in me.get("/cards").text
     html = me.get("/").text
-    for name in ("banner", "my-card", "held"):
+    for name in ("banner", "my-card"):
         assert f'data-live="{name}"' in html
     assert "/static/live.js" in html
     assert 'data-live' not in html[html.index('class="report-form"'):html.index("</form>")]
@@ -41,14 +42,14 @@ def test_取得し直すと相手の報告と災害状態が反映される():
     other, other_id = device("ライブ相手")
     me.post(f"/c/{other_id}/receive")
 
-    before = live_block(me.get("/").text, "held")
+    before = live_block(me.get("/cards").text, "held")
     assert "公園にいます" not in before
 
     other.post("/report", data={"vitality": "33", "comment": "公園にいます"})
     with open_session() as session:
         start_disaster(session)
     try:
-        html = me.get("/").text
+        html = me.get("/cards").text
         assert "公園にいます" in live_block(html, "held")
         assert "災害発生中" in live_block(html, "banner")
     finally:

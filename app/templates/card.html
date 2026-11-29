@@ -1,27 +1,14 @@
-<!doctype html>
-<html lang="ja">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex, nofollow">
-  <title>{{ card.name }}さんのカード - Vital Card</title>
-  <link rel="stylesheet" href="/static/style.css">
-  <script src="/static/burn.js" defer></script>
-  <script src="/static/live.js" defer></script>
+{% extends "base.html" %}
+{% block title %}{{ card.name }}さんのカード - Vital Card{% endblock %}
+{% block head %}
   {% if card.has_location %}
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
         integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   {% endif %}
-</head>
-<body>
-  <main>
-    <h1><a href="/">Vital Card</a></h1>
+{% endblock %}
 
-    <div data-live="banner">
-      {% if disaster.active %}
-        <p class="disaster-banner" role="alert">災害発生中</p>
-      {% endif %}
-    </div>
+{% block content %}
+    <h1 class="page-title">{{ card.name }}さんのカード</h1>
 
     {# 地図は差し替えると表示し直しになるため、カードと情報だけを更新する #}
     <div data-live="card">
@@ -76,6 +63,4 @@
         <p>カードを受け取るには、先に<a href="/">自分のカードを作って</a>ください。作ったあと、もう一度この URL を開いてください。</p>
       {% endif %}
     </section>
-  </main>
-</body>
-</html>
+{% endblock %}
