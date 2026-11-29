@@ -5,9 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <title>Vital Card</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&display=swap">
   <link rel="stylesheet" href="/static/style.css">
   <script src="/static/burn.js" defer></script>
 </head>
@@ -22,7 +19,7 @@
     {% if card %}
       {% with c = card %}{% include "_card.html" %}{% endwith %}
       {% if vital.next_decay_at %}
-        <p class="burn-note">報告がないと {{ vital.next_decay_at | jst }} に元気度が 25 減ります</p>
+        <p class="burn-note">報告がないと {{ vital.next_decay_at | jst }} に元気度が {{ decay_step }} 減ります</p>
       {% elif disaster.active and vital.current == 0 %}
         <p class="burn-note">カードが燃え尽きました。生存報告で元に戻ります</p>
       {% endif %}

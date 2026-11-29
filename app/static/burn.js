@@ -1,7 +1,6 @@
 // 前回このカードを見たときより燃え進んでいたら、前回の形からいまの形へ燃え落ちる様子を見せる。
 // 前回の段階はこの端末のブラウザにだけ保存する（保存できない環境では演出を省く）。
 (() => {
-  const STAGES = ["fresh", "scorched", "half", "dying", "ash"];
   const key = (id) => `vital-stage:${id}`;
 
   const load = (id) => {
@@ -13,11 +12,12 @@
 
   for (const card of document.querySelectorAll(".card[data-card]")) {
     const id = card.dataset.card;
+    // 段階は燃え残っている割合（10＝無傷、0＝灰）。数字が小さくなっていたら燃え進んでいる
     const now = card.dataset.stage;
     const before = load(id);
     save(id, now);
 
-    const burnedFurther = before && STAGES.indexOf(before) >= 0 && STAGES.indexOf(before) < STAGES.indexOf(now);
+    const burnedFurther = before !== null && /^\d+$/.test(before) && Number(before) > Number(now);
     if (!burnedFurther || matchMedia("(prefers-reduced-motion: reduce)").matches) continue;
 
     // いったん前回の形に戻してから、次のフレームでいまの形にすると、CSS の transition で燃え落ちる

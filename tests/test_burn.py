@@ -32,16 +32,16 @@ def test_平常時は時間が経っても報告した元気度のまま():
 
 @pytest.mark.parametrize(
     "elapsed, expected",
-    [(0, 100), (0.99, 100), (1, 75), (2, 50), (3, 25), (4, 0), (10, 0)],
+    [(0, 100), (0.99, 100), (1, 90), (2, 80), (5, 50), (9, 10), (10, 0), (30, 0)],
 )
-def test_災害中は間隔ごとに25ずつ減り0で止まる(elapsed, expected):
+def test_災害中は間隔ごとに10ずつ減り0で止まる(elapsed, expected):
     v = compute_vital(card(100, T0), disaster(T0), now=T0 + elapsed * H)
     assert v.current == expected
 
 
 def test_報告した元気度を起点に減る():
-    assert compute_vital(card(60, T0), disaster(T0), now=T0 + 1 * H).current == 35
-    assert compute_vital(card(60, T0), disaster(T0), now=T0 + 3 * H).current == 0
+    assert compute_vital(card(65, T0), disaster(T0), now=T0 + 1 * H).current == 55
+    assert compute_vital(card(65, T0), disaster(T0), now=T0 + 7 * H).current == 0
 
 
 def test_災害前の報告は数えず災害発生時刻から減り始める():
@@ -59,21 +59,20 @@ def test_災害中に報告すると報告時刻から数え直す():
 def test_次に減る時刻を返し燃え尽きたらNone():
     v = compute_vital(card(100, T0), disaster(T0), now=T0 + 1.5 * H)
     assert v.next_decay_at == T0 + 2 * H
-    assert compute_vital(card(100, T0), disaster(T0), now=T0 + 5 * H).next_decay_at is None
+    assert compute_vital(card(100, T0), disaster(T0), now=T0 + 10 * H).next_decay_at is None
 
 
 def test_タイムゾーンなしの日時はUTCとして扱う():
     naive = T0.replace(tzinfo=None)
     v = compute_vital(card(100, naive), disaster(naive), now=T0 + 1 * H)
-    assert v.current == 75
+    assert v.current == 90
 
 
 @pytest.mark.parametrize(
     "vitality, stage",
-    [(100, "fresh"), (76, "fresh"), (75, "scorched"), (51, "scorched"), (50, "half"),
-     (26, "half"), (25, "dying"), (1, "dying"), (0, "ash")],
+    [(100, 10), (91, 10), (90, 9), (81, 9), (55, 6), (50, 5), (11, 2), (10, 1), (1, 1), (0, 0)],
 )
-def test_元気度ごとの見た目の段階(vitality, stage):
+def test_元気度を10刻みの段階にする_91以上は無傷で0は灰(vitality, stage):
     assert stage_of(vitality) == stage
 
 
@@ -87,14 +86,14 @@ def test_画面に燃焼段階のクラスと次に減る時刻が出る(monkeyp
     client = TestClient(app)
     client.post("/cards", data={"name": "燃焼"})
     client.post("/report", data={"vitality": "60"})
-    assert "burn-scorched" in client.get("/").text
+    assert "burn-6" in client.get("/").text
 
     with open_session() as session:
         start_disaster(session)
     try:
         text = client.get("/").text
-        assert "burn-scorched" in text
-        assert "元気度が 25 減ります" in text
+        assert "burn-6" in text
+        assert "元気度が 10 減ります" in text
     finally:
         with open_session() as session:
             end_disaster(session)

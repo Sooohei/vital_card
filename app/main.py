@@ -9,7 +9,7 @@ from fastapi.staticfiles import StaticFiles
 from sqlalchemy.exc import SQLAlchemyError
 
 from app import admin, exchange
-from app.burn import compute_vital
+from app.burn import DECAY_STEP, compute_vital
 from app.db import DatabaseConfigError
 from app.disaster import get_disaster
 from app.models import Card
@@ -55,7 +55,13 @@ def index(request: Request, session: SessionDep):
     response = templates.TemplateResponse(
         request,
         "index.html",
-        {"card": card, "disaster": disaster, "vital": vital, "held": held},
+        {
+            "card": card,
+            "disaster": disaster,
+            "vital": vital,
+            "held": held,
+            "decay_step": DECAY_STEP,
+        },
     )
     if card:
         # 使っている限り Cookie が切れないよう、アクセスのたびに期限を延ばす
