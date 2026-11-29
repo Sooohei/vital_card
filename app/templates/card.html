@@ -6,6 +6,10 @@
   <meta name="robots" content="noindex, nofollow">
   <title>{{ card.name }}さんのカード - VITAL CARD</title>
   <link rel="stylesheet" href="/static/style.css">
+  {% if card.has_location %}
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  {% endif %}
 </head>
 <body>
   <main>
@@ -16,6 +20,40 @@
     {% endif %}
 
     {% with c = card %}{% include "_card.html" %}{% endwith %}
+
+    {% if card.has_location %}
+      <section class="place">
+        {% if rel %}
+          <p class="place-relative">
+            <span class="arrow" style="transform: rotate({{ rel.bearing | round }}deg)" aria-hidden="true">↑</span>
+            あなたから{{ rel.direction }}へ {{ rel.distance_label }}
+          </p>
+        {% endif %}
+        <div id="map" class="map"
+             data-lat="{{ card.lat }}" data-lng="{{ card.lng }}" data-name="{{ card.name }}"
+             {% if rel %}data-my-lat="{{ mine.lat }}" data-my-lng="{{ mine.lng }}"{% endif %}></div>
+        <p class="share-note">位置の送信：{{ card.located_at | jst }}</p>
+      </section>
+      <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+              integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+      <script>
+        const el = document.getElementById("map");
+        const target = [Number(el.dataset.lat), Number(el.dataset.lng)];
+        const map = L.map(el).setView(target, 15);
+        L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          maxZoom: 19,
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+        }).addTo(map);
+        L.marker(target).addTo(map).bindTooltip(el.dataset.name, { permanent: true });
+        if (el.dataset.myLat) {
+          const me = [Number(el.dataset.myLat), Number(el.dataset.myLng)];
+          L.circleMarker(me, { radius: 8, color: "#e8652b" }).addTo(map).bindTooltip("あなた");
+          map.fitBounds([target, me], { padding: [40, 40], maxZoom: 16 });
+        }
+      </script>
+    {% else %}
+      <p class="share-note">位置情報はまだ送られていません。</p>
+    {% endif %}
 
     <section class="receive">
       {% if is_self %}

@@ -186,3 +186,13 @@ a { color: var(--accent); }
 .held-vitality strong { color: var(--accent); font-size: 1.1rem; }
 .held-comment { font-size: 0.8rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .held-meta { font-size: 0.75rem; color: var(--muted); }
+
+/* --- 位置情報 --- */
+.checkbox { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; }
+.arrow { display: inline-block; color: var(--accent); font-weight: bold; }
+.held-place { font-size: 0.85rem; }
+.place { margin-top: 24px; display: flex; flex-direction: column; gap: 8px; }
+.place-relative { margin: 0; font-size: 1.05rem; font-weight: bold; }
+.place-relative .arrow { font-size: 1.4rem; }
+.map { height: 280px; border-radius: 6px; }
+.report-form button:disabled { opacity: 0.6; }

@@ -41,14 +41,23 @@
         <textarea id="comment" name="comment" maxlength="140" rows="3"
                   placeholder="例：避難所にいます。足を少し怪我しました">{{ card.comment or "" }}</textarea>
 
-        <button type="submit">生きてる！報告する</button>
+        <label class="checkbox">
+          <input type="checkbox" id="send-location" checked> 位置情報も送る
+        </label>
+        <input type="hidden" name="lat" id="lat" disabled>
+        <input type="hidden" name="lng" id="lng" disabled>
+        <p class="share-note">
+          {% if card.has_location %}前回の位置：{{ card.located_at | jst }} に送信{% else %}位置情報はまだ送っていません{% endif %}
+        </p>
+
+        <button type="submit" id="report-button">生きてる！報告する</button>
       </form>
 
       <section class="held">
         <h2>持っているカード（{{ held | length }}）</h2>
         {% if held %}
           <ul class="held-list">
-            {% for c, v in held %}
+            {% for c, v, rel in held %}
               <li>
                 <a href="/c/{{ c.public_id }}" class="held-item">
                   <div class="mini-frame" aria-hidden="true"><div class="card burn-{{ v.stage }}"></div></div>
@@ -58,6 +67,12 @@
                       {% if v.current != v.reported %}<span class="card-reported">（報告時 {{ v.reported }}）</span>{% endif %}
                     </p>
                     {% if c.comment %}<p class="held-comment">{{ c.comment }}</p>{% endif %}
+                    {% if rel %}
+                      <p class="held-place">
+                        <span class="arrow" style="transform: rotate({{ rel.bearing | round }}deg)" aria-hidden="true">↑</span>
+                        {{ rel.direction }}へ {{ rel.distance_label }}
+                      </p>
+                    {% endif %}
                     <p class="held-meta">最終更新：{{ c.last_seen_at | jst }}</p>
                   </div>
                 </a>
@@ -89,6 +104,32 @@
           }
           await navigator.clipboard.writeText(shareUrl.value);
           shareButton.textContent = "コピーしました";
+        });
+      </script>
+      <script>
+        // 報告ボタンを押したら、位置を取得してから送信する。取れなければ位置なしで送る
+        const reportForm = document.querySelector(".report-form");
+        const reportButton = document.getElementById("report-button");
+        let locating = false;
+        reportForm.addEventListener("submit", (event) => {
+          if (locating || !document.getElementById("send-location").checked || !navigator.geolocation) return;
+          event.preventDefault();
+          locating = true;
+          reportButton.disabled = true;
+          reportButton.textContent = "位置を取得しています…";
+          const send = () => reportForm.submit();
+          navigator.geolocation.getCurrentPosition(
+            (pos) => {
+              for (const [id, value] of [["lat", pos.coords.latitude], ["lng", pos.coords.longitude]]) {
+                const input = document.getElementById(id);
+                input.value = value;
+                input.disabled = false;
+              }
+              send();
+            },
+            send,
+            { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
+          );
         });
       </script>
       <script>
