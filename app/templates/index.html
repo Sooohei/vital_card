@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block banner %}災害発生中：生存報告をしてください{% endblock %}
+{% block banner %}災害発生中：「状態を報告する」から生存報告をしてください{% endblock %}
 
 {% block content %}
     <h1 class="page-title">マイページ</h1>
@@ -14,63 +14,51 @@
         {% endif %}
       </div>
 
-      <form method="post" action="/report" class="report-form">
-        <h2>生存報告</h2>
-        <div class="field-row">
-          <label for="vitality">元気度</label>
-          <output id="vitality-value">{{ card.vitality }}</output>
-        </div>
-        <input type="range" id="vitality" name="vitality" min="0" max="100" step="1"
-               value="{{ card.vitality }}" list="vitality-ticks">
-        <datalist id="vitality-ticks">
-          <option value="0" label="0"></option>
-          <option value="25" label="25"></option>
-          <option value="50" label="50"></option>
-          <option value="75" label="75"></option>
-          <option value="100" label="100"></option>
-        </datalist>
-        <div class="ticks" aria-hidden="true"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
+      <div class="actions">
+        <button type="button" class="button-primary" data-open-dialog="report-dialog">状態を報告する</button>
+        <button type="button" class="button-secondary" data-open-dialog="share-dialog">交換リンクを取得</button>
+      </div>
 
-        <label for="comment">いまの状態（任意）</label>
-        <textarea id="comment" name="comment" maxlength="140" rows="3"
-                  placeholder="例：避難所にいます。足を少し怪我しました">{{ card.comment or "" }}</textarea>
+      {# モーダルはリアルタイム更新の差し替え対象（data-live）の外に置き、入力中に消えないようにする #}
+      <dialog id="report-dialog" class="modal" aria-labelledby="report-dialog-title">
+        <form method="post" action="/report" class="report-form modal-body">
+          <div class="modal-head">
+            <h2 id="report-dialog-title">状態を報告する</h2>
+            <button type="button" class="modal-close" data-close-dialog aria-label="閉じる">×</button>
+          </div>
+          <div class="field-row">
+            <label for="vitality">元気度</label>
+            <output id="vitality-value">{{ card.vitality }}</output>
+          </div>
+          <input type="range" id="vitality" name="vitality" min="0" max="100" step="1"
+                 value="{{ card.vitality }}" list="vitality-ticks">
+          <datalist id="vitality-ticks">
+            <option value="0" label="0"></option>
+            <option value="25" label="25"></option>
+            <option value="50" label="50"></option>
+            <option value="75" label="75"></option>
+            <option value="100" label="100"></option>
+          </datalist>
+          <div class="ticks" aria-hidden="true"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
 
-        <label class="checkbox">
-          <input type="checkbox" id="send-location" checked> 位置情報も送る
-        </label>
-        <input type="hidden" name="lat" id="lat" disabled>
-        <input type="hidden" name="lng" id="lng" disabled>
-        <p class="hint">
-          {% if card.has_location %}前回の位置 {{ card.located_at | jst }}{% else %}位置情報はまだ送っていません{% endif %}
-        </p>
+          <label for="comment">いまの状態（任意）</label>
+          <textarea id="comment" name="comment" maxlength="140" rows="3"
+                    placeholder="例：避難所にいます。足を少し怪我しました">{{ card.comment or "" }}</textarea>
 
-        <button type="submit" id="report-button">報告する</button>
-      </form>
+          <label class="checkbox">
+            <input type="checkbox" id="send-location" checked> 位置情報も送る
+          </label>
+          <input type="hidden" name="lat" id="lat" disabled>
+          <input type="hidden" name="lng" id="lng" disabled>
+          <p class="hint">
+            {% if card.has_location %}前回の位置 {{ card.located_at | jst }}{% else %}位置情報はまだ送っていません{% endif %}
+          </p>
 
+          <button type="submit" id="report-button">報告する</button>
+        </form>
+      </dialog>
 
-      <section class="share">
-        <h2>カードを交換する</h2>
-        <div class="share-row">
-          <input type="text" id="share-url" readonly value="/c/{{ card.public_id }}" aria-label="共有 URL">
-          <button type="button" id="share-button">共有</button>
-        </div>
-        <p class="share-note">受け取った人とお互いのカードを持ち合えます。URL を知っている人は状態を見られるため、信頼できる人にだけ送ってください。</p>
-      </section>
-      <script>
-        const shareUrl = document.getElementById("share-url");
-        const shareButton = document.getElementById("share-button");
-        // サーバーの背後のプロキシに左右されないよう、ブラウザで見えている URL から組み立てる
-        shareUrl.value = location.origin + shareUrl.value;
-        shareButton.addEventListener("click", async () => {
-          if (navigator.share) {
-            // スマホでは LINE やメールなどの共有メニューを開く
-            try { await navigator.share({ title: "Vital Card", url: shareUrl.value }); } catch (_) {}
-            return;
-          }
-          await navigator.clipboard.writeText(shareUrl.value);
-          shareButton.textContent = "コピーしました";
-        });
-      </script>
+      {% with share_id = card.public_id %}{% include "_share_dialog.html" %}{% endwith %}
       <script>
         // 報告ボタンを押したら、位置を取得してから送信する。取れなければ位置なしで送る
         const reportForm = document.querySelector(".report-form");

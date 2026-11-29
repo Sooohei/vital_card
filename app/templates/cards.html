@@ -1,5 +1,7 @@
 {% extends "base.html" %}
-{% block title %}カード一覧 - Vital Card{% endblock %}
+{% block title %}カード一覧 - Vital Card
+    {% with share_id = me.public_id %}{% include "_share_dialog.html" %}{% endwith %}
+{% endblock %}
 
 {% block content %}
     <h1 class="page-title">カード一覧</h1>
@@ -25,7 +27,10 @@
             {% endfor %}
           </ul>
         {% else %}
-          <p class="hint">まだカードを持っていません。<a href="/">マイページ</a>の交換リンクを家族や友達に送って交換しましょう。</p>
+          <p class="hint">まだカードを持っていません。交換リンクを家族や友達に送って交換しましょう。</p>
+          <div class="actions"><button type="button" class="button-secondary" data-open-dialog="share-dialog">交換リンクを取得</button></div>
         {% endif %}
       </section>
+
+    {% with share_id = me.public_id %}{% include "_share_dialog.html" %}{% endwith %}
 {% endblock %}

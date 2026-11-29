@@ -1,0 +1,32 @@
+{# 交換リンクのモーダル。share_id（自分のカードの公開 ID）を受け取る #}
+<dialog id="share-dialog" class="modal" aria-labelledby="share-dialog-title">
+  <div class="modal-body">
+    <div class="modal-head">
+      <h2 id="share-dialog-title">交換リンク</h2>
+      <button type="button" class="modal-close" data-close-dialog aria-label="閉じる">×</button>
+    </div>
+    <p class="modal-lead">このリンクを家族や友達に送ってください。開いた人が受け取ると、お互いのカードを持ち合えます。</p>
+    <div class="share-row">
+      <input type="text" id="share-url" readonly value="/c/{{ share_id }}" aria-label="共有 URL">
+      <button type="button" id="share-button">共有</button>
+    </div>
+    <p class="share-note">リンクを知っている人はあなたの状態を見られます。信頼できる人にだけ送ってください。</p>
+  </div>
+</dialog>
+<script>
+  (() => {
+    const shareUrl = document.getElementById("share-url");
+    const shareButton = document.getElementById("share-button");
+    // サーバーの背後のプロキシに左右されないよう、ブラウザで見えている URL から組み立てる
+    shareUrl.value = location.origin + shareUrl.value;
+    shareButton.addEventListener("click", async () => {
+      if (navigator.share) {
+        // スマホでは LINE やメールなどの共有メニューを開く
+        try { await navigator.share({ title: "Vital Card", url: shareUrl.value }); } catch (_) {}
+        return;
+      }
+      await navigator.clipboard.writeText(shareUrl.value);
+      shareButton.textContent = "コピーしました";
+    });
+  })();
+</script>

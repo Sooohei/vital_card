@@ -16,7 +16,7 @@ def live_block(html: str, name: str) -> str:
     """data-live="name" の要素の中身（次の data-live か報告フォームまで）を取り出す。"""
     start = html.index(f'data-live="{name}"')
     rest = html[start:]
-    ends = [i for i in (rest.find("data-live", 10), rest.find('class="report-form"')) if i > 0]
+    ends = [i for i in (rest.find("data-live", 10), rest.find('class="report-form')) if i > 0]
     return rest[: min(ends)] if ends else rest
 
 
@@ -27,7 +27,7 @@ def test_各ページは更新する部分にだけdata_liveを付けて報告�
     for name in ("banner", "my-card"):
         assert f'data-live="{name}"' in html
     assert "/static/live.js" in html
-    assert 'data-live' not in html[html.index('class="report-form"'):html.index("</form>")]
+    assert 'data-live' not in html[html.index('class="report-form'):html.index("</form>")]
 
 
 def test_カードページは地図を差し替え対象に含めない():
