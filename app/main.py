@@ -69,14 +69,20 @@ def report(
     session: SessionDep,
     vitality: Annotated[int, Form(ge=0, le=100)],
     comment: Annotated[str, Form(max_length=COMMENT_MAX)] = "",
+    lat: Annotated[float | None, Form(ge=-90, le=90)] = None,
+    lng: Annotated[float | None, Form(ge=-180, le=180)] = None,
 ):
     card = current_card(request, session)
     if card is None:
         raise HTTPException(status_code=403, detail="このカードの持ち主ではありません")
 
+    now = datetime.now(timezone.utc)
     card.vitality = vitality
     card.comment = comment.strip() or None
-    card.last_seen_at = datetime.now(timezone.utc)
+    card.last_seen_at = now
+    # 位置が送られてこなかったとき（許可しなかった・取得に失敗した）は前回の位置を残す
+    if lat is not None and lng is not None:
+        card.lat, card.lng, card.located_at = lat, lng, now
     session.commit()
 
     response = RedirectResponse("/", status_code=303)

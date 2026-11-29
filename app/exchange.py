@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.burn import Vital, compute_vital
 from app.disaster import get_disaster
+from app.geo import Relative, relative
 from app.models import Card, CardLink, DisasterState
 from app.owner import current_card
 from app.web import SessionDep, templates
@@ -53,6 +54,7 @@ def show_card(request: Request, session: SessionDep, public_id: str):
             "mine": mine,
             "is_self": mine is not None and mine.id == card.id,
             "already_held": mine is not None and holds(session, mine, card),
+            "rel": None if mine is not None and mine.id == card.id else relative(mine, card),
         },
     )
 
@@ -71,12 +73,14 @@ def receive_card(request: Request, session: SessionDep, public_id: str):
     return RedirectResponse(f"/c/{public_id}", status_code=303)
 
 
-def held_cards(session: Session, holder: Card, disaster: DisasterState) -> list[tuple[Card, Vital]]:
-    """手持ちカードを、現在の元気度が低い（危ない）順に返す。"""
+def held_cards(
+    session: Session, holder: Card, disaster: DisasterState
+) -> list[tuple[Card, Vital, Relative | None]]:
+    """手持ちカードを、現在の元気度が低い（危ない）順に返す。自分から見た距離と方角も付ける。"""
     cards = session.scalars(
         select(Card)
         .join(CardLink, CardLink.held_card_id == Card.id)
         .where(CardLink.holder_card_id == holder.id)
     ).all()
-    pairs = [(c, compute_vital(c, disaster)) for c in cards]
-    return sorted(pairs, key=lambda p: (p[1].current, p[0].name))
+    rows = [(c, compute_vital(c, disaster), relative(holder, c)) for c in cards]
+    return sorted(rows, key=lambda r: (r[1].current, r[0].name))

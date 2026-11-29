@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, UniqueConstraint, text
+from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Integer, String, UniqueConstraint, text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db import Base
@@ -21,6 +21,14 @@ class Card(Base):
     # 本人が申告した元気度（0〜100）。既存行のために DB 側にも初期値を持たせる
     vitality: Mapped[int] = mapped_column(Integer, default=100, server_default=text("100"))
     comment: Mapped[str | None] = mapped_column(String(140), nullable=True)
+    # 最後に送られた位置（本人が許可したときだけ）
+    lat: Mapped[float | None] = mapped_column(Float, nullable=True)
+    lng: Mapped[float | None] = mapped_column(Float, nullable=True)
+    located_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+    @property
+    def has_location(self) -> bool:
+        return self.lat is not None and self.lng is not None
 
 
 class DisasterState(Base):

@@ -56,7 +56,7 @@
 ### データモデル（初期案）
 | テーブル | カラム | 役割 |
 |---|---|---|
-| `cards` | public_id／owner_token_hash／name／vitality（元気度 0〜100）／comment／last_seen_at／lat／lng | カード本体 |
+| `cards` | public_id／owner_token_hash／name／vitality（元気度 0〜100）／comment／last_seen_at／lat／lng／located_at | カード本体 |
 | `card_links` | holder_card_id／held_card_id／created_at | 誰がどのカードを持っているか（交換すると双方向に 2 行できる） |
 | `disaster_state` | active／started_at（1 行だけ） | アプリ全体の災害状態 |
 
@@ -76,6 +76,7 @@ vital_card/
 │   ├── disaster.py     # 災害状態の取得・発生・解除
 │   ├── security.py     # noindex ヘッダー・持ち主トークン・管理者認証
 │   ├── burn.py         # 燃焼度の計算
+│   ├── geo.py          # 2 地点間の距離と方角
 │   ├── templates/      # Jinja2 テンプレート
 │   └── static/         # CSS・JS・robots.txt
 ├── tests/
@@ -134,3 +135,10 @@ cp .env.example .env   # 必要なら値を入れる
 - 自分のカードを持っている人は「このカードを受け取る」で手持ちに追加できる。交換なので、相手の手持ちにも自分のカードが入る
 - 共有 URL を知っている人は状態を見られるため、信頼できる人にだけ送る
 - トップ画面の「持っているカード」に、交換したカードを現在の元気度が低い（危ない）順に並べる。燃え具合のミニカード・元気度・コメント・最終更新を表示し、押すと相手のカードページを開く
+
+## 位置情報
+- 生存報告のとき、「位置情報も送る」にチェックがあればブラウザの Geolocation API で位置を取得して一緒に送る（HTTPS か localhost でのみ動く）
+- 位置を許可しなかった・取得に失敗した場合は位置なしで報告し、前回の位置を残す
+- 手持ちカード一覧には、自分から見た相手の方角（8 方位と矢印）と距離を出す（両方の位置があるときだけ）
+- 相手のカードページには Leaflet＋OpenStreetMap の地図で相手と自分の位置を出す
+- 方角は北を基準にした向きで、スマホの向き（コンパス）には連動しない
