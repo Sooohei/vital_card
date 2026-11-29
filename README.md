@@ -105,5 +105,14 @@ cp .env.example .env   # 必要なら値を入れる
 2. 「Add New → Project」で GitHub の `Sooohei/vital_card` をインポートする（Framework Preset は Other）
 3. Environment Variables に `BASIC_AUTH_USER` と `BASIC_AUTH_PASSWORD` を設定する（パスワードは `python3 -c "import secrets; print(secrets.token_urlsafe(24))"` で生成する）
 4. Firewall で AI Bot のブロックを有効にする
-5. 以後は main への push で自動デプロイされる
-6. ハッカソン後はプロジェクトを削除する
+5. Supabase の接続文字列を `DATABASE_URL` に設定する（下記）
+6. 以後は main への push で自動デプロイされる
+7. ハッカソン後はプロジェクトを削除する
+
+## DB（Supabase）
+1. Supabase に Free プランで登録し、プロジェクトを作る（クレジットカードは登録しない。Region は Tokyo）
+2. プロジェクト画面の **Connect** から **Transaction pooler** の接続文字列（ポート 6543）をコピーし、`[YOUR-PASSWORD]` をプロジェクト作成時の DB パスワードに置き換える
+3. Vercel の Environment Variables に `DATABASE_URL` として設定し、Redeploy する
+4. テーブルはアプリ起動時に自動で作られる（`Base.metadata.create_all`）
+- サーバーレスでは関数ごとに接続を張り直すため、接続は Supabase の pooler に任せる（`app/db.py`）
+- Free プランは 1 週間アクセスがないと一時停止する。止まった場合は Supabase の画面から再開する
