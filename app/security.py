@@ -1,4 +1,5 @@
 import base64
+import hashlib
 import os
 import secrets
 
@@ -54,3 +55,26 @@ def _credentials_match(header: str | None, user: str, password: str) -> bool:
     return secrets.compare_digest(given_user, user) & secrets.compare_digest(
         given_password, password
     )
+
+
+# --- 持ち主トークン（ログインなしで「本人」を見分ける仕組み） ---
+
+OWNER_COOKIE = "vital_owner"
+
+
+def new_token() -> str:
+    """推測できない 256bit の乱数を URL に使える文字列で返す。"""
+    return secrets.token_urlsafe(32)
+
+
+def hash_token(token: str) -> str:
+    """DB には持ち主トークンそのものではなくハッシュ値を保存する。
+
+    トークンは十分長い乱数なので、パスワードと違いソルトや低速ハッシュは不要。
+    """
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+def is_secure_env() -> bool:
+    """本番（Vercel・HTTPS）では Cookie に Secure 属性を付ける。"""
+    return bool(os.environ.get("VERCEL"))

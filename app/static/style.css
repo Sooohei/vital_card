@@ -1,0 +1,58 @@
+:root {
+  --bg: #1b1b1f;
+  --fg: #f2efe9;
+  --paper: #f5ecd7;
+  --ink: #3a2e22;
+  --accent: #e8652b;
+  --muted: #8a8580;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: system-ui, -apple-system, "Hiragino Sans", sans-serif;
+}
+
+main {
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
+h1 {
+  font-size: 1.2rem;
+  letter-spacing: 0.2em;
+  color: var(--accent);
+}
+
+.card {
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 6px;
+  padding: 32px 24px;
+  aspect-ratio: 3 / 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+.card-label { margin: 0; font-size: 0.75rem; letter-spacing: 0.3em; color: var(--muted); }
+.card-name { margin: 0; font-size: 1.8rem; font-weight: bold; }
+.card-meta { margin: 0; font-size: 0.8rem; }
+
+.create-form { display: flex; gap: 8px; }
+.create-form input { flex: 1; padding: 12px; font-size: 1rem; border-radius: 6px; border: none; }
+.create-form button {
+  padding: 12px 16px;
+  font-size: 1rem;
+  border: none;
+  border-radius: 6px;
+  background: var(--accent);
+  color: #fff;
+}
+
+.error { color: var(--accent); }

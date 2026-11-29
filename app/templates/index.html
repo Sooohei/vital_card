@@ -5,9 +5,26 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <title>VITAL CARD</title>
+  <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-  <h1>VITAL CARD</h1>
-  <p>Hello World</p>
+  <main>
+    <h1>VITAL CARD</h1>
+
+    {% if card %}
+      <section class="card">
+        <p class="card-label">VITAL CARD</p>
+        <p class="card-name">{{ card.name }}</p>
+        <p class="card-meta">最終更新：{{ card.last_seen_at | jst }}</p>
+      </section>
+    {% else %}
+      <p>名前を入れて、あなたのカードを作りましょう。</p>
+      <form method="post" action="/cards" class="create-form">
+        <input type="text" name="name" maxlength="30" required placeholder="名前" autocomplete="nickname">
+        <button type="submit">カードを作る</button>
+      </form>
+      {% if error %}<p class="error">{{ error }}</p>{% endif %}
+    {% endif %}
+  </main>
 </body>
 </html>
