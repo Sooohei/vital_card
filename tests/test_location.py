@@ -82,7 +82,7 @@ def test_一覧に相手の方角と距離が出る():
     report(me, TOKYO)
     report(other, YOKOHAMA)
     me.post(f"/c/{other_id}/receive")
-    text = me.get("/").text
+    text = me.get("/cards").text
     assert "南西へ" in text
     assert " km" in text
 
@@ -92,7 +92,7 @@ def test_自分の位置がなければ方角と距離は出さない():
     other, other_id = device("位置ありの相手")
     report(other, YOKOHAMA)
     me.post(f"/c/{other_id}/receive")
-    assert "へ " not in me.get("/").text.split("持っているカード")[1].split("カードを交換する")[0]
+    assert "へ " not in me.get("/cards").text.split("持っているカード")[1]
 
 
 def test_カードページに地図と方角が出る():

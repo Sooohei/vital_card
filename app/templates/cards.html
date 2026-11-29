@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}カード一覧 - Vital Card{% endblock %}
+
+{% block content %}
+    <h1 class="page-title">カード一覧</h1>
+
+      <section class="held" data-live="held">
+        <h2>持っているカード（{{ held | length }}）</h2>
+        {% if held %}
+          <ul class="held-list">
+            {% for c, v, rel in held %}
+              <li>
+                <a href="/c/{{ c.public_id }}" class="held-item {{ 'is-low' if v.current <= 25 }}">
+                  <div class="mini-frame" aria-hidden="true"><div class="card burn-{{ v.stage }}"></div></div>
+                  <div class="held-info">
+                    <p class="held-name">{{ c.name }}</p>
+                    {% if c.comment %}<p class="held-comment">{{ c.comment }}</p>{% endif %}
+                    <p class="held-meta">
+                      {% if rel %}<span class="arrow" style="transform: rotate({{ rel.bearing | round }}deg)" aria-hidden="true">↑</span> {{ rel.direction }}へ {{ rel.distance_label }} ・ {% endif %}{{ c.last_seen_at | jst }}
+                    </p>
+                  </div>
+                  <p class="held-vitality"><strong>{{ v.current }}</strong>{% if v.current != v.reported %}報告時 {{ v.reported }}{% endif %}</p>
+                </a>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="hint">まだカードを持っていません。<a href="/">マイページ</a>の交換リンクを家族や友達に送って交換しましょう。</p>
+        {% endif %}
+      </section>
+{% endblock %}
