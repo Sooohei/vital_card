@@ -51,13 +51,13 @@ def test_カード一覧が0件なら交換リンクのモーダルを開ける(
     assert '<dialog id="share-dialog"' in html
 
 
-def test_災害中は報告ボタンを目立たせる():
+
+def test_報告ボタンの色は災害中も変えない():
     client = device("モーダル災害")
-    assert "is-urgent" not in client.get("/").text
     with open_session() as session:
         start_disaster(session)
     try:
-        assert "is-urgent" in client.get("/").text
+        assert "is-urgent" not in client.get("/").text
     finally:
         with open_session() as session:
             end_disaster(session)
