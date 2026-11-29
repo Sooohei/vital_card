@@ -43,6 +43,32 @@
 
         <button type="submit">生きてる！報告する</button>
       </form>
+
+      <section class="held">
+        <h2>持っているカード（{{ held | length }}）</h2>
+        {% if held %}
+          <ul class="held-list">
+            {% for c, v in held %}
+              <li>
+                <a href="/c/{{ c.public_id }}" class="held-item">
+                  <div class="mini-frame" aria-hidden="true"><div class="card burn-{{ v.stage }}"></div></div>
+                  <div class="held-info">
+                    <p class="held-name">{{ c.name }}</p>
+                    <p class="held-vitality">元気度 <strong>{{ v.current }}</strong>
+                      {% if v.current != v.reported %}<span class="card-reported">（報告時 {{ v.reported }}）</span>{% endif %}
+                    </p>
+                    {% if c.comment %}<p class="held-comment">{{ c.comment }}</p>{% endif %}
+                    <p class="held-meta">最終更新：{{ c.last_seen_at | jst }}</p>
+                  </div>
+                </a>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="share-note">まだカードを持っていません。下の URL を家族や友達に送って交換しましょう。</p>
+        {% endif %}
+      </section>
+
       <section class="share">
         <h2>カードを交換する</h2>
         <p>この URL を家族や友達に送ってください。開いた人が受け取ると、お互いのカードを持ち合えます。</p>

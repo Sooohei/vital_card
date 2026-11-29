@@ -1,0 +1,47 @@
+from fastapi.testclient import TestClient
+
+from app.main import app
+
+
+def device(name: str, vitality: int | None = None) -> tuple[TestClient, str]:
+    client = TestClient(app)
+    client.post("/cards", data={"name": name})
+    if vitality is not None:
+        client.post("/report", data={"vitality": str(vitality), "comment": f"{name}のコメント"})
+    public_id = client.get("/").text.split('value="/c/')[1].split('"')[0]
+    return client, public_id
+
+
+def test_手持ちがなければ案内を出す():
+    me, _ = device("一覧なし")
+    text = me.get("/").text
+    assert "持っているカード（0）" in text
+    assert "まだカードを持っていません" in text
+
+
+def test_交換したカードが元気度の低い順に一覧で見える():
+    me, _ = device("一覧の自分")
+    for name, vitality in [("元気な人", 90), ("危ない人", 10), ("普通の人", 50)]:
+        _, public_id = device(name, vitality)
+        me.post(f"/c/{public_id}/receive")
+
+    text = me.get("/").text
+    assert "持っているカード（3）" in text
+    positions = [text.index(n) for n in ("危ない人", "普通の人", "元気な人")]
+    assert positions == sorted(positions)
+    assert "危ない人のコメント" in text
+    assert "burn-dying" in text and "burn-half" in text and "burn-fresh" in text
+
+
+def test_一覧から相手のカードページへ移動できる():
+    me, _ = device("リンクの自分")
+    _, public_id = device("リンク先", 70)
+    me.post(f"/c/{public_id}/receive")
+    assert f'href="/c/{public_id}"' in me.get("/").text
+
+
+def test_交換した相手の一覧にも自分が出る():
+    me, my_id = device("相互の自分", 80)
+    other, other_id = device("相互の相手")
+    me.post(f"/c/{other_id}/receive")
+    assert "相互の自分" in other.get("/").text
