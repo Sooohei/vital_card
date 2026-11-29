@@ -2,7 +2,7 @@ import os
 from collections.abc import Iterator
 from functools import cache
 
-from sqlalchemy import Engine, create_engine
+from sqlalchemy import Engine, create_engine, inspect, text
 from sqlalchemy.orm import DeclarativeBase, Session
 from sqlalchemy.pool import NullPool
 
@@ -49,7 +49,30 @@ def get_engine() -> Engine:
         )
     # ハッカソン規模なのでマイグレーションツールは使わず、無ければ作る
     Base.metadata.create_all(engine)
+    _add_missing_columns(engine)
     return engine
+
+
+def _add_missing_columns(engine: Engine) -> None:
+    """モデルに列を足したとき、既存テーブルにもその列を追加する。
+
+    create_all は既存テーブルを変更しないため、最小限のマイグレーションとして列の追加だけ行う。
+    列の削除や型変更には対応しない。
+    """
+    inspector = inspect(engine)
+    with engine.begin() as conn:
+        for table in Base.metadata.sorted_tables:
+            existing = {c["name"] for c in inspector.get_columns(table.name)}
+            for column in table.columns:
+                if column.name in existing:
+                    continue
+                ddl = (
+                    f"ALTER TABLE {table.name} ADD COLUMN {column.name} "
+                    f"{column.type.compile(engine.dialect)}"
+                )
+                if column.server_default is not None:
+                    ddl += f" DEFAULT {column.server_default.arg.text}"
+                conn.execute(text(ddl))
 
 
 def open_session() -> Session:
