@@ -8,8 +8,6 @@
 {% endblock %}
 
 {% block content %}
-    <h1 class="page-title">{{ card.name }}さんのカード</h1>
-
     {# 地図は差し替えると表示し直しになるため、カード・方角・情報だけを更新する #}
     <div data-live="card">
       {% with c = card, move = rel %}{% include "_card.html" %}{% endwith %}

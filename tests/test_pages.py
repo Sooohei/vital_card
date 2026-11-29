@@ -66,3 +66,11 @@ def test_マイページの2つのボタンは同じ見た目():
     html = me.get("/").text
     actions = html.split('<div class="actions">')[1].split("</div>")[0]
     assert actions.count('class="button-primary"') == 2
+
+
+def test_カード詳細と受け取りページには名前入りの見出しを出さない():
+    me, _ = device("見出しの自分")
+    _, other_id = device("見出しの相手")
+    assert "さんのカード</h1>" not in TestClient(app).get(f"/c/{other_id}").text
+    me.post(f"/c/{other_id}/receive")
+    assert "さんのカード</h1>" not in me.get(f"/cards/{other_id}").text

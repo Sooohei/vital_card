@@ -2,8 +2,6 @@
 {% block title %}{{ card.name }}さんのカード - Vital Card{% endblock %}
 
 {% block content %}
-    <h1 class="page-title">{{ card.name }}さんのカード</h1>
-
     {% with c = card %}{% include "_card.html" %}{% endwith %}
 
     <section class="receive">
