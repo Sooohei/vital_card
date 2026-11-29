@@ -11,6 +11,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app import admin
+from app.burn import compute_vital
 from app.db import DatabaseConfigError
 from app.disaster import get_disaster
 from app.models import Card
@@ -74,8 +75,10 @@ def set_owner_cookie(response: Response, token: str) -> None:
 @app.get("/", response_class=HTMLResponse)
 def index(request: Request, session: SessionDep):
     card = current_card(request, session)
+    disaster = get_disaster(session)
+    vital = compute_vital(card, disaster) if card else None
     response = templates.TemplateResponse(
-        request, "index.html", {"card": card, "disaster": get_disaster(session)}
+        request, "index.html", {"card": card, "disaster": disaster, "vital": vital}
     )
     if card:
         # 使っている限り Cookie が切れないよう、アクセスのたびに期限を延ばす

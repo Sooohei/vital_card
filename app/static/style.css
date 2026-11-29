@@ -103,3 +103,37 @@ h1 {
 }
 .admin-actions .button-secondary { background: #4a4a52; }
 .button-link { margin-top: 16px; background: none; border: none; color: var(--muted); text-decoration: underline; padding: 0; }
+
+/* --- 燃焼度の段階ごとの見た目（まずは静的な CSS） --- */
+.card { position: relative; transition: all 0.6s ease; }
+
+.burn-scorched {
+  background: radial-gradient(ellipse at center, var(--paper) 55%, #c9a46a 80%, #5a3b1c 100%);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4), inset 0 0 18px rgba(90, 50, 20, 0.6);
+}
+
+/* 半分以下は上側が燃え落ちる。名前や元気度は読めるよう下側に寄せる */
+.burn-half, .burn-dying, .burn-ash { justify-content: flex-end; gap: 6px; }
+.burn-half .card-label, .burn-dying .card-label, .burn-ash .card-label { display: none; }
+
+.burn-half {
+  background: radial-gradient(ellipse at bottom, var(--paper) 45%, #b88850 75%, #3b2410 100%);
+  clip-path: polygon(0 22%, 9% 16%, 18% 24%, 29% 14%, 41% 21%, 52% 12%, 63% 20%, 74% 11%, 86% 19%, 100% 13%, 100% 100%, 0 100%);
+}
+
+.burn-dying {
+  background: radial-gradient(ellipse at bottom, var(--paper) 30%, #a0703a 60%, #2a180a 100%);
+  clip-path: polygon(0 38%, 12% 30%, 23% 41%, 35% 28%, 47% 37%, 58% 26%, 70% 36%, 82% 27%, 92% 35%, 100% 29%, 100% 100%, 0 100%);
+  box-shadow: 0 -6px 18px rgba(232, 101, 43, 0.6);
+}
+
+.burn-ash {
+  background: #4a4744;
+  color: #c9c4be;
+  clip-path: polygon(0 50%, 15% 44%, 30% 52%, 46% 42%, 60% 51%, 76% 43%, 90% 50%, 100% 45%, 100% 100%, 0 100%);
+}
+.burn-ash .card-vitality strong { color: #c9c4be; }
+.burn-ash .card-comment { display: none; }
+
+.card-reported { font-size: 0.75rem; color: var(--muted); }
+.burn-note { font-size: 0.85rem; color: var(--accent); margin: 8px 0 0; }
