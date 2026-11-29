@@ -1,18 +1,18 @@
 import logging
 import re
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
+from datetime import datetime, timezone
 from typing import Annotated
 
-from fastapi import Depends, FastAPI, Form, HTTPException, Request
+from fastapi import FastAPI, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
-from fastapi.templating import Jinja2Templates
 from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from app.db import DatabaseConfigError, get_session
+from app import admin
+from app.db import DatabaseConfigError
+from app.disaster import get_disaster
 from app.models import Card
 from app.security import (
     OWNER_COOKIE,
@@ -21,9 +21,8 @@ from app.security import (
     is_secure_env,
     new_token,
 )
+from app.web import BASE_DIR, SessionDep, templates
 
-BASE_DIR = Path(__file__).resolve().parent
-JST = timezone(timedelta(hours=9))
 NAME_MAX = 30
 COMMENT_MAX = 140
 COOKIE_MAX_AGE = 60 * 60 * 24 * 365  # 1 年
@@ -34,20 +33,7 @@ app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 app.add_middleware(BasicAuthMiddleware)
 
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
-
-templates = Jinja2Templates(directory=BASE_DIR / "templates")
-
-
-def to_jst(dt: datetime) -> str:
-    # SQLite はタイムゾーンを保存しないため、情報が無ければ UTC とみなす
-    if dt.tzinfo is None:
-        dt = dt.replace(tzinfo=timezone.utc)
-    return dt.astimezone(JST).strftime("%Y/%m/%d %H:%M")
-
-
-templates.env.filters["jst"] = to_jst
-
-SessionDep = Annotated[Session, Depends(get_session)]
+app.include_router(admin.router)
 
 
 @app.exception_handler(SQLAlchemyError)
@@ -88,7 +74,9 @@ def set_owner_cookie(response: Response, token: str) -> None:
 @app.get("/", response_class=HTMLResponse)
 def index(request: Request, session: SessionDep):
     card = current_card(request, session)
-    response = templates.TemplateResponse(request, "index.html", {"card": card})
+    response = templates.TemplateResponse(
+        request, "index.html", {"card": card, "disaster": get_disaster(session)}
+    )
     if card:
         # 使っている限り Cookie が切れないよう、アクセスのたびに期限を延ばす
         set_owner_cookie(response, request.cookies[OWNER_COOKIE])
@@ -123,7 +111,11 @@ def create_card(request: Request, session: SessionDep, name: Annotated[str, Form
         return templates.TemplateResponse(
             request,
             "index.html",
-            {"card": None, "error": f"名前は 1〜{NAME_MAX} 文字で入力してください"},
+            {
+                "card": None,
+                "disaster": get_disaster(session),
+                "error": f"名前は 1〜{NAME_MAX} 文字で入力してください",
+            },
             status_code=422,
         )
 

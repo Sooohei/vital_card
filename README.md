@@ -67,6 +67,9 @@ vital_card/
 │   ├── main.py         # FastAPI アプリ・ルーティング
 │   ├── db.py           # DB 接続
 │   ├── models.py       # テーブル定義
+│   ├── web.py          # テンプレート・DB セッションなど画面の共通部品
+│   ├── admin.py        # 管理画面（災害状態の切り替え）
+│   ├── disaster.py     # 災害状態の取得・発生・解除
 │   ├── security.py     # Basic 認証・持ち主トークン・管理者認証
 │   ├── burn.py         # 燃焼度の計算
 │   ├── templates/      # Jinja2 テンプレート
@@ -106,7 +109,7 @@ cp .env.example .env   # 必要なら値を入れる
 2. 「Add New → Project」で GitHub の `Sooohei/vital_card` をインポートする（Framework Preset は Other）
 3. Environment Variables に `BASIC_AUTH_USER` と `BASIC_AUTH_PASSWORD` を設定する（パスワードは `python3 -c "import secrets; print(secrets.token_urlsafe(24))"` で生成する）
 4. Firewall で AI Bot のブロックを有効にする
-5. Supabase の接続文字列を `DATABASE_URL` に設定する（下記）
+5. Supabase の接続文字列を `DATABASE_URL` に、管理画面のパスワードを `ADMIN_PASSWORD` に設定する
 6. 以後は main への push で自動デプロイされる
 7. ハッカソン後はプロジェクトを削除する
 
@@ -117,3 +120,9 @@ cp .env.example .env   # 必要なら値を入れる
 4. テーブルは初回アクセス時に自動で作られる（`Base.metadata.create_all`）。モデルに列を足した場合は既存テーブルにも列を追加する（列の削除・型変更は手動）
 - サーバーレスでは関数ごとに接続を張り直すため、接続は Supabase の pooler に任せる（`app/db.py`）
 - Free プランは 1 週間アクセスがないと一時停止する。止まった場合は Supabase の画面から再開する
+
+## 管理画面
+- URL は `/admin`。一般画面からはリンクしない
+- `ADMIN_PASSWORD` でログインする。未設定なら管理画面は 404 になる
+- ログインすると、署名入りの管理者 Cookie（HttpOnly・SameSite=Strict・12 時間）が発行される。パスワードを変えると発行済みの Cookie は無効になる
+- 「災害発生にする」で災害状態（発生時刻）を記録し、一般画面に「災害発生中：生存報告をしてください」バナーを出す。「災害状態を解除する」で平常時に戻す
