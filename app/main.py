@@ -78,7 +78,12 @@ def cards(request: Request, session: SessionDep):
     return templates.TemplateResponse(
         request,
         "cards.html",
-        {"disaster": disaster, "held": exchange.held_cards(session, card, disaster), "nav": "cards"},
+        {
+            "disaster": disaster,
+            "held": exchange.held_cards(session, card, disaster),
+            "me": card,
+            "nav": "cards",
+        },
     )
 
 

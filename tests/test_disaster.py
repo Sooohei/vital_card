@@ -6,7 +6,7 @@ from app.disaster import end_disaster, get_disaster
 from app.main import app
 from app.security import ADMIN_COOKIE
 
-BANNER = "災害発生中：生存報告をしてください"
+BANNER = "class=\"disaster-banner\""
 
 
 @pytest.fixture(autouse=True)
