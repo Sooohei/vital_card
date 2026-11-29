@@ -76,3 +76,30 @@ h1 {
   color: #fff;
 }
 .ticks { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--muted); }
+
+.disaster-banner {
+  background: #b3261e;
+  color: #fff;
+  font-weight: bold;
+  padding: 12px 16px;
+  border-radius: 6px;
+  animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse { 50% { opacity: 0.75; } }
+
+.admin-status { background: #2a2a30; border-radius: 6px; padding: 16px; margin-bottom: 16px; }
+.admin-status.is-disaster { background: #b3261e; }
+.admin-status p { margin: 4px 0; }
+.admin-status-label { font-size: 1.3rem; font-weight: bold; }
+.admin-actions button {
+  width: 100%;
+  padding: 14px;
+  font-size: 1.05rem;
+  font-weight: bold;
+  border: none;
+  border-radius: 6px;
+  background: #b3261e;
+  color: #fff;
+}
+.admin-actions .button-secondary { background: #4a4a52; }
+.button-link { margin-top: 16px; background: none; border: none; color: var(--muted); text-decoration: underline; padding: 0; }
