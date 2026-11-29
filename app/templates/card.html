@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <title>{{ card.name }}さんのカード - VITAL CARD</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Shippori+Mincho:wght@400;700&display=swap">
   <link rel="stylesheet" href="/static/style.css">
   <script src="/static/burn.js" defer></script>
   {% if card.has_location %}
@@ -14,7 +17,7 @@
 </head>
 <body>
   <main>
-    <h1><a href="/">VITAL CARD</a></h1>
+    <h1><a href="/">Vital Card</a></h1>
 
     {% if disaster.active %}
       <p class="disaster-banner" role="alert">災害発生中</p>
